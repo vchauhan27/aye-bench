@@ -36,8 +36,10 @@ def system_prompt():
 @before_model(can_jump_to=["end"])
 def user_writes(state, runtime):
     """What the user wrote while Mochi was busy comes into the chat as a real message from the user, before Mochi's
-    next step. So the two talk as the customer and the agent did in Aye-Bench v1, and never inside a tool result.
+    next step. In a task he first reads what Mochi just wrote (read_along). So the two talk as
+    the customer and the agent did in Aye-Bench v1, and never inside a tool result.
     In a task it also stops Mochi here once the run is over (see over in run_task.py)."""
+    tools.read_along(state["messages"])
     new = [HumanMessage(text) for text in tools.waiting]
     tools.waiting.clear()
     if tools.run_over(state["messages"]):

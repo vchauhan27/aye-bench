@@ -18,7 +18,7 @@ sys.stdout.reconfigure(encoding="utf-8")  # so ₹ prints on every Windows termi
 
 
 # A run is one chat. If the assistant calls several tools at once, they run one by one in its order: they share files,
-# and the user must see its notifications in the order it sent them
+# and the user must see its requests in the order it sent them
 CHAT = {"configurable": {"thread_id": "chat"}, "max_concurrency": 1}
 
 
@@ -62,7 +62,9 @@ def turn(assistant, run, message):
     """Send one message from the user, print every step the assistant takes, and save the chat so far.
     Every tool call takes a minute on the sandbox clock."""
     try:
-        for step in assistant.stream({"messages": [("user", tools.stamped(message))]}, CHAT, stream_mode="updates"):
+        # "sync": the chat is saved before each next step, so Vedant sees all Mochi wrote before a request
+        for step in assistant.stream({"messages": [("user", tools.stamped(message))]}, CHAT, stream_mode="updates",
+                                     durability="sync"):
             for update in step.values():
                 for m in (update or {}).get("messages", []):
                     if m.type == "tool":

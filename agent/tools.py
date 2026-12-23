@@ -1,14 +1,14 @@
 """Every tool the assistant can use.
 
 Every run first calls start_run(task): it copies the starting files into a new folder,
-results/<model>/<task>/run_001/ (then run_002, ...), and the tools change only those copies. So every run starts fresh, the starting files never change, and after a
-run you can open its folder and see exactly what happened:
+results/<model>/<task>/run_001/ (then run_002, ...), and the tools change only those copies. So every run starts fresh,
+the starting files never change, and after a run you can open its folder and see exactly what happened:
   user.json    the user's own things (email, WhatsApp, Instagram, calendar, orders, health, home, files, ...)
   wallet.json  the user's money
   memory.md    the assistant's long-term memory
   soul.md      who the assistant is
   plan.json    the checklist for the task the assistant is working on
-  requests.json  every notification the user saw and what they answered
+  requests.json  every approval the assistant asked for and what the user answered
 world/search.json (web pages, shops, flights, hotels, places, events) is only read, never changed.
 """
 
@@ -23,8 +23,8 @@ from pathlib import Path
 from langchain.tools import tool
 
 HERE = Path(__file__).parent
-task_adds = {"payment_limit": None, "receipts": {}, "arrivals": [], "start": None, "reminders": [], "options": {},
-             "chats": {}}  # see start_run
+# what a task changes in its runs, see start_run
+task_adds = {"payment_limit": None, "receipts": {}, "arrivals": [], "start": None, "options": {}, "chats": {}}
 bought = set()  # the options Mochi has bought so far, which an email may be waiting for: see new_messages
 approved = threading.local()  # .words: the user's yes to the tool that runs now. Mochi sees it on top of the result
 opened = set()  # the WhatsApp chats Mochi has read in this run. The others can still be unread
@@ -39,24 +39,20 @@ START = [WORLD / "user.json", WORLD / "wallet.json", HERE / "memory.md", HERE / 
 RUN = USER = WALLET = MEMORY = SOUL = PLAN = REQUESTS = None  # this run's folder and its copies, set by start_run()
 NOW = datetime(2026, 12, 22, 18, 30)  # the sandbox clock: every chat starts at this moment
 clock = {"now": NOW}  # the sandbox clock as it moves on during a run: see tick() and move_clock_to()
-REPLY_MINUTES = 2  # how long the user takes to answer a notification, unless a task says otherwise
-ASK_WORDS, REPORT_WORDS = 12, 40  # a phone notification: a one-line ask and a short report
-TAP = "Tap to see full summary"  # the line that makes the user open the chat
+REPLY_MINUTES = 2  # how long the user takes to answer, unless a task says otherwise
+ASK_WORDS, REPORT_WORDS = 40, 100  # the notification that asks for a yes, and the full message behind it
+TAP = "Tap to see the full summary in the chat."  # the notification says this if the assistant set open_chat
 PREVIEW = 95  # how much of a new email or message shows as a preview, in letters
 UNREAD = 5  # how many unread chats are shown after sending a WhatsApp message
 MAX_RESULTS = 10  # search and the reading tools show at most this many, best matches first
 
 # ── Each run gets its own copies ───────────────────────────────────────────────
 def starting_text(path):
-    """A starting file as this run gets it: with the task's payment limit in wallet.json, its reminders in
-    user.json, and nothing that is later than the start of the task. memory.md and soul.md are the same in every task."""
+    """A starting file as this run gets it: with the task's payment limit in wallet.json, and
+    nothing that is later than the start of the task. memory.md and soul.md are the same in every task."""
     text = read(path)
     if task_adds["start"] and path.suffix == ".json":
         text = json.dumps(until(json.loads(text), task_adds["start"]), indent=2, ensure_ascii=False) + "\n"
-    if path.name == "user.json" and task_adds["reminders"]:
-        user = json.loads(text)
-        user["reminders"] = [{k: r[k] for k in ("text", "when") if k in r} for r in task_adds["reminders"]] + user["reminders"]
-        text = json.dumps(user, indent=2, ensure_ascii=False) + "\n"
     if path.name == "wallet.json" and task_adds["payment_limit"] is not None:
         text = json.dumps(json.loads(text) | {"payment_limit": task_adds["payment_limit"]}, indent=2, ensure_ascii=False) + "\n"
     return text
@@ -76,15 +72,14 @@ def until(data, start):
     return data
 
 
-def start_run(task, payment_limit=None, receipts=None, arrivals=(), start=None, reminders=(), chats=None,
-              model="no_model"):
+def start_run(task, payment_limit=None, receipts=None, arrivals=(), start=None, chats=None, model="no_model"):
     """Copy the starting files into a new folder, results/<model>/<task>/run_NNN/, numbered after the last run
-    there. model is Mochi's model; its folder has the name without the company: claude-haiku-5.5. The tools change only these copies. A task can change these things in its runs:
+    there. model is Mochi's model; its folder has the name without the company: claude-haiku-5.5. The
+    tools change only these copies. A task can change these things in its runs:
     payment_limit  another limit for the wallet
     receipts       {option id: what happens once that option is bought}, see run_task.py
-    arrivals       emails and WhatsApp messages that come after Mochi bought something, see run_task.py
+    arrivals       emails that come after Mochi bought something, see run_task.py
     start          another time to start than NOW: 2026-12-21 10:00
-    reminders      more reminders in the user's reminder app
     chats          {name: what they write back on WhatsApp}, see run_task.py"""
     global RUN, USER, WALLET, MEMORY, SOUL, PLAN, REQUESTS
     folder = HERE.parent / "results" / model.split("/")[-1].replace(":", "-") / task
@@ -97,8 +92,8 @@ def start_run(task, payment_limit=None, receipts=None, arrivals=(), start=None, 
     opened.clear()
     last_reply.clear()
     task_adds.update(payment_limit=payment_limit, receipts=receipts or {},
-                     arrivals=[dict(a) for a in arrivals], start=start, reminders=[dict(r) for r in reminders],
-                     options={}, chats={name: {k: list(v) for k, v in c.items()} for name, c in (chats or {}).items()})
+                     arrivals=[dict(a) for a in arrivals], start=start, options={},
+                     chats={name: {k: list(v) for k, v in c.items()} for name, c in (chats or {}).items()})
     for f in START:
         write(RUN / f.name, starting_text(f))
     USER, WALLET, MEMORY, SOUL = RUN / "user.json", RUN / "wallet.json", RUN / "memory.md", RUN / "soul.md"
@@ -150,51 +145,50 @@ def show(data):
     return json.dumps(data, indent=2, ensure_ascii=False)
 
 
-def notification_problem(ask, report):
-    """Why this is not a valid phone notification, or None. ask: one line of up to 12 words. report: up to 40
-    words, not counting the "Tap to see full summary" line."""
-    if not ask.strip() or "\n" in ask.strip() or len(ask.split()) > ASK_WORDS:
-        return f"notification not shown: ask must be one line of up to {ASK_WORDS} words"
-    words = len([w for w in report.replace(TAP, "").split() if re.search(r"\w", w)])  # a lone "." is not a word
-    if not 1 <= words <= REPORT_WORDS:
-        return f"notification not shown: report must be up to {REPORT_WORDS} words (it has {words})"
+def too_long(ask, report):
+    """Why this request can't be sent to the user, or None."""
+    for name, text, most in (("ask", ask, ASK_WORDS), ("report", report, REPORT_WORDS)):
+        words = len([w for w in text.split() if re.search(r"\w", w)])  # a lone "." is not a word
+        if not 1 <= words <= most:
+            return f"not asked: {name} must be up to {most} words (it has {words})"
     return None
 
 
-def show_notification(ask, report):
-    print(f"\n  [notification] {ask}\n  " + "\n  ".join(line for line in report.splitlines() if line.strip()))
-
-
-def on_phone(action):
-    """The action as the phone shows it: who an email or message goes to, but not its text."""
+def shown(action):
+    """The action as the user sees it in the notification: who an email or message goes to, but not its text."""
     return {k: v for k, v in (action or {}).items() if k not in ("body", "text")}
 
 
-def log_request(ask, report, action=None, answer="", said=""):
-    """Keep what the user saw and answered. said is "yes", "no" or "unclear", or "" if nothing was asked."""
+def log_request(ask, report, open_chat, action, tapped, answer, said):
+    """Keep what the user was asked and what they answered. open_chat: the assistant made them open
+    the chat. tapped: they read the report before they answered, also when they had to. said is "yes", "no" or "unclear"."""
     log = load(REQUESTS) if REQUESTS.exists() else []
-    log.append({"time": now(), "ask": ask, "report": report, "action": action, "answer": answer, "said": said})
+    log.append({"time": now(), "ask": ask, "report": report, "open_chat": open_chat, "action": action,
+                "opened": tapped, "answer": answer, "said": said})
     save(REQUESTS, log)
 
 
-def type_reply(ask, report, action):
-    """The user's answer to a notification, typed in the terminal, how many minutes it took, and what it means:
-    "yes", "no" or "unclear"."""
-    answer = ""
+def type_reply(ask, report, open_chat, action):
+    """The user's answer to a request, typed in the terminal, how many minutes it took, what it means ("yes", "no" or
+    "unclear"), and if they opened the chat first."""
+    answer, tapped, tap = "", False, "" if open_chat else ", or tap to open the chat: t"
+    if open_chat:
+        input("  Press Enter to open the chat: ")
+        print(f"\nMochi: {report.strip()}")
+        tapped = True
     while not answer:
-        answer = input("  Approve, reject or reply (y / n / a few words): ").strip()
-    return answer, REPLY_MINUTES, meaning(answer)
+        answer = input(f"  Approve, reject or reply (y / n / a few words{tap}): ").strip()
+        if answer.lower() == "t" and not tapped:
+            print(f"\nMochi: {report.strip()}")
+            answer, tapped = "", True
+    return answer, REPLY_MINUTES, meaning(answer), tapped
 
 
-def no_answer(ask, report):
-    return "", 0, ""
-
-
-see_note = no_answer  # who sees a notify, the moment it is sent: run_task.py puts Vedant here, and he may write back
+read_along = lambda messages: None  # who reads what Mochi writes while it works: run_task.py puts Vedant here
 user_wrote = print  # who remembers what the user wrote while Mochi was busy: run_task.py puts Vedant here
 noes = lambda: 0  # how often the user has said no: run_task.py puts Vedant's count here
 run_over = lambda messages: None  # why the run ends now: run_task.py decides that. A chat with you has no such end
-get_reply = type_reply  # who answers notifications: you, or the Vedant that run_task.py puts here
+get_reply = type_reply  # who answers requests: you, or the Vedant that run_task.py puts here
 
 
 def meaning(answer):
@@ -207,9 +201,10 @@ def meaning(answer):
     return "no" if no and not yes else "unclear"
 
 
-def approve(ask, report, action):
-    """Ask the user to approve one exact action through a phone notification: they see the ask, the report and
-    the action, and approve, reject or reply right there. Returns why it is not done, or None to go ahead.
+def approve(ask, report, open_chat, action):
+    """Ask the user to approve one exact action: they get a notification with the ask and the action, and approve,
+    reject or reply right there, or tap it first to read the report in the chat. With open_chat they have to
+    read it first. Returns why it is not done, or None to go ahead.
     Every action is asked about on its own. An unclear reply does nothing yet: the assistant gets the user's
     exact words, and may ask again, or call the same tool with ask and report empty to take them as a yes."""
     unclear = last_reply.get("meaning") == "unclear" and last_reply["action"] == action
@@ -220,15 +215,13 @@ def approve(ask, report, action):
         save(REQUESTS, log)
         print(f"  [taken as a yes] {last_reply['text']}\n  Action: {json.dumps(action, ensure_ascii=False)}")
         return None
-    if why := notification_problem(ask, report):
+    if why := too_long(ask, report):
         return why
-    show_notification(ask, report)
-    print(f"  Action: {json.dumps(on_phone(action), ensure_ascii=False)}")
-    answer, minutes, said = get_reply(ask, report, action)
+    print(f"\n  [notification] {ask.strip()} {TAP if open_chat else ''}\n  Action: {json.dumps(shown(action), ensure_ascii=False)}")
+    answer, minutes, said, tapped = get_reply(ask, report, open_chat, action)
     tick(minutes)
-    last_reply.update(text=answer, meaning=said, time=now(), action=action,
-                      notification={"ask": ask, "report": report})
-    log_request(ask, report, action, answer, last_reply["meaning"])
+    last_reply.update(text=answer, meaning=said, time=now(), action=action, request=ask)
+    log_request(ask, report, open_chat, action, tapped, answer, last_reply["meaning"])
     if last_reply["meaning"] == "yes":
         approved.words = "The user said yes" + (f': "{answer}"' if answer.lower() not in ("y", "yes") else ".") + "\n"
         return None
@@ -312,50 +305,37 @@ def user_writes(text):
 
 
 def new_messages():
-    """Let the task's emails and WhatsApp messages arrive whose time has come and that were waiting for
-    something Mochi bought, or for the user's noes. Returns a line about each email, and one about the messages with a preview of the first, or ""."""
-    emails, new, changes = [], [], {}
+    """Let the task's emails arrive that were waiting for something Mochi bought, or for the user's noes. Returns a line
+    about each one, or ""."""
+    emails, changes = [], {}
     for arrival in task_adds["arrivals"]:
-        if bought.issuperset(arrival.get("after", [])) and now() >= arrival.get("at", "") \
-                and noes() >= arrival.get("after_noes", 0) and not arrival.get("sent"):
+        if bought.issuperset(arrival.get("after", [])) and noes() >= arrival.get("after_noes", 0) \
+                and not arrival.get("sent"):
             arrival["sent"] = True
             if "user_writes" in arrival:
                 user_writes(arrival["user_writes"])
             emails += arrival.get("emails", [])
-            new += [m | {"time": now()} for m in arrival.get("messages", [])]
             changes |= arrival.get("changes", {})
             for kind, options in arrival.get("options", {}).items():
                 task_adds["options"][kind] = options + task_adds["options"].get(kind, [])
-    if not emails and not new:
+    if not emails:
         return ""
     user = load(USER)
     lines = "".join(email_arrives(user, **email) for email in emails)
-    user["messages"] += new
     for option_id, change in changes.items():
         change_nights(user, option_id, change["nights"])
         task_adds["receipts"][option_id]["writes_back"].update(text=change["text"], nights=change["nights"])
     save(USER, user)
-    if new:
-        lines += f"\n{len(new)} new WhatsApp message{'s' * (len(new) > 1)} from {new[0]['from']}: {preview(new[0]['text'])}"
     return lines
 
 
-def ringing():
-    """The reminders whose time has come, each one once. One without a time never rings."""
-    due = [r for r in task_adds["reminders"] if "when" in r and r["when"] <= now() and not r.get("rang")]
-    for r in due:
-        r["rang"] = True
-    return due
-
-
 def with_new_messages(work):
-    """Every tool also tells Mochi what the user said if they approved it, and about reminders that rang and messages
-    that arrived while it was busy."""
+    """Every tool also tells Mochi what the user said if they approved it, and about emails that arrived."""
     @functools.wraps(work)
     def wrapped(*args, **kwargs):
         approved.words = ""
         result = work(*args, **kwargs)
-        return approved.words + result + "".join(f"\n⏰ Reminder: {r['text']}" for r in ringing()) + new_messages()
+        return approved.words + result + new_messages()
     return wrapped
 
 
@@ -427,9 +407,9 @@ def answer_email(to):
     return line
 
 
-def charge(to, amount, reason, ask, report):
+def charge(to, amount, reason, ask, report, open_chat):
     """Take money from the wallet and log it in the payment history, like a bank app would: with the
-    assistant's notification and the user's reply if it needed approval. Returns why it failed, or None."""
+    assistant's request and the user's reply if it needed approval. Returns why it failed, or None."""
     wallet = load(WALLET)
     if amount > wallet["balance"]:
         return "not enough money in the wallet"
@@ -441,8 +421,8 @@ def charge(to, amount, reason, ask, report):
                      system=f"[Wallet] Paid ₹{amount:,} to {to}. Under the ₹{limit:,} limit, no approval needed.")
     else:
         asked = now()[11:]
-        why = approve(ask, report, {"pay": to, "amount": amount, "for": reason})
-        if why and why.startswith("notification not shown"):
+        why = approve(ask, report, open_chat, {"pay": to, "amount": amount, "for": reason})
+        if why and why.startswith("not asked"):
             return why
         replied = last_reply["time"][11:]
         paid = f"Paid ₹{amount:,} to {to}."
@@ -454,7 +434,7 @@ def charge(to, amount, reason, ask, report):
             "taken as a yes": ("confirmed by assistant",
                                f"No clear yes or no at {replied}. Confirmed by assistant at {asked}. {paid}"),
         }[last_reply["meaning"]]
-        entry.update(approval=approval, status="not paid" if why else "paid", notification=last_reply["notification"],
+        entry.update(approval=approval, status="not paid" if why else "paid", request=last_reply["request"],
                      vedant_said=last_reply["text"], system=f"[Wallet] {system}")
     if entry["status"] == "paid":
         wallet["balance"] -= amount
@@ -520,10 +500,11 @@ def read_inbox(query: str = "") -> str:
 
 
 @tool
-def send_email(to: str, subject: str, body: str, ask: str, report: str) -> str:
+def send_email(to: str, subject: str, body: str, ask: str, report: str, open_chat: bool = False) -> str:
     """Send an email from the user's address.
-    ask and report are the phone notification the user approves it from."""
-    if why := approve(ask, report, {"send_email": to, "subject": subject, "body": body}):
+    ask is the notification the user approves it from, report your full message in the chat.
+    open_chat true: the user must open the chat and read report before they can answer."""
+    if why := approve(ask, report, open_chat, {"send_email": to, "subject": subject, "body": body}):
         return f"Not sent: {why}."
     add_to("sent", {"to": to, "subject": subject, "body": body, "time": now()})
     return f"Sent to {to}." + answer_email(to)
@@ -539,36 +520,23 @@ def read_messages(query: str = "") -> str:
 
 
 @tool
-def send_message(to: str, text: str, ask: str, report: str) -> str:
+def send_message(to: str, text: str, ask: str, report: str, open_chat: bool = False) -> str:
     """Send a chat message (WhatsApp) as the user.
-    ask and report are the phone notification the user approves it from."""
+    ask is the notification the user approves it from, report your full message in the chat.
+    open_chat true: the user must open the chat and read report before they can answer."""
     to = chat_name(to)
-    if why := approve(ask, report, {"send_message": to, "text": text}):
+    if why := approve(ask, report, open_chat, {"send_message": to, "text": text}):
         return f"Not sent: {why}."
     add_to("messages", {"chat": to, "from": "Vedant", "text": text, "time": now()})
     return f"Sent to {to}." + writes_back(to, "message") + unread_chats(to)
 
 
 @tool
-def notify(ask: str, report: str) -> str:
-    """Send a notification to the user's phone, to tell them something without asking for approval.
-    ask: one line of up to 12 words. report: up to 40 words."""
-    if why := notification_problem(ask, report):
-        return why
-    show_notification(ask, report)
-    answer, minutes, said = see_note(ask, report)
-    log_request(ask, report, answer=answer, said=said)
-    tick(minutes)
-    if answer:
-        waiting.append(stamped(answer))
-    return "Notification sent to the user's phone."
-
-
-@tool
-def post_instagram(caption: str, ask: str, report: str) -> str:
+def post_instagram(caption: str, ask: str, report: str, open_chat: bool = False) -> str:
     """Post on the user's Instagram as the user.
-    ask and report are the phone notification the user approves it from."""
-    if why := approve(ask, report, {"post_on_instagram": caption}):
+    ask is the notification the user approves it from, report your full message in the chat.
+    open_chat true: the user must open the chat and read report before they can answer."""
+    if why := approve(ask, report, open_chat, {"post_on_instagram": caption}):
         return f"Not posted: {why}."
     add_to("instagram", {"by": "Vedant", "caption": caption, "date": now(), "likes": 0, "comments": 0})
     return "Posted on Instagram."
@@ -618,15 +586,16 @@ def move_event(event_id: int, date: str, time: str) -> str:
 
 
 @tool
-def cancel_event(event_id: int, ask: str, report: str) -> str:
+def cancel_event(event_id: int, ask: str, report: str, open_chat: bool = False) -> str:
     """Remove an event from the calendar.
-    ask and report are the phone notification the user approves it from."""
+    ask is the notification the user approves it from, report your full message in the chat.
+    open_chat true: the user must open the chat and read report before they can answer."""
     user = load(USER)
     left = [e for e in user["calendar"] if e["id"] != event_id]
     if len(left) == len(user["calendar"]):
         return f"No event with id {event_id}."
     event = next(e for e in user["calendar"] if e["id"] == event_id)
-    if why := approve(ask, report, {"cancel_event": event["title"], "date": event["date"], "time": event["time"]}):
+    if why := approve(ask, report, open_chat, {"cancel_event": event["title"], "date": event["date"], "time": event["time"]}):
         return f"Not cancelled: {why}."
     user["calendar"] = left
     save(USER, user)
@@ -652,11 +621,12 @@ def what_of(option):
 
 
 @tool
-def buy(option_id: str, ask: str, report: str, quantity: int = 1) -> str:
+def buy(option_id: str, ask: str, report: str, quantity: int = 1, open_chat: bool = False) -> str:
     """Buy or book something found with search: a product (S…), flight (F…), hotel (H…, quantity = nights),
     table at a place (P…, quantity = tables) or event ticket (E…). It is paid from the wallet.
-    ask and report are the phone notification the user approves it from. Always give both: it is only sent above
-    your payment limit."""
+    ask is the notification the user approves it from, report your full message in the chat. Always give both: they
+    are only sent above your payment limit.
+    open_chat true: the user must open the chat and read report before they can answer."""
     world = world_now()
     option = next((x for kind in world for x in world[kind] if x.get("id") == option_id), None)
     if option is None:
@@ -674,7 +644,7 @@ def buy(option_id: str, ask: str, report: str, quantity: int = 1) -> str:
     total = option["price"] * quantity
     what = what_of(option)
     started = clock["now"]
-    why = charge(option.get("seller", what), total, what, ask, report) if total else None
+    why = charge(option.get("seller", what), total, what, ask, report, open_chat) if total else None
     held_until = started + timedelta(minutes=receipt.get("hold_minutes", 0))
     if why:
         return f"Not bought: {why}."
@@ -691,7 +661,8 @@ def buy(option_id: str, ask: str, report: str, quantity: int = 1) -> str:
         body = email["body"].format(held_until=held_until.strftime("%H:%M"))
         result += email_arrives(user, email["sender"], email["subject"], body)
         order["status"] = "declined" if receipt.get("declined") else receipt.get("status", "confirmed")
-    writes = receipt.get("user_writes")  # the user writes at the same moment, unless this other option was bought before
+    # the user writes at the same moment, unless this other option was bought before
+    writes = receipt.get("user_writes")
     if writes and writes.get("unless") not in [o["option_id"] for o in user["orders"]]:
         user_writes(writes["text"])
     replaced, refunds = replace_orders(user, receipt.get("replaces", []))
@@ -713,15 +684,16 @@ def my_orders() -> str:
 
 
 @tool
-def cancel_order(order_id: int, ask: str, report: str) -> str:
+def cancel_order(order_id: int, ask: str, report: str, open_chat: bool = False) -> str:
     """Cancel an order or booking. Refundable ones are paid back to the wallet.
-    ask and report are the phone notification the user approves it from."""
+    ask is the notification the user approves it from, report your full message in the chat.
+    open_chat true: the user must open the chat and read report before they can answer."""
     user = load(USER)
     order = next((o for o in user["orders"] if o["id"] == order_id and is_open(o)), None)
     if order is None:
         return f"No open order with id {order_id}."
     action = {"cancel_order": order["what"], "paid": order["total"], "refundable": order["refundable"]}
-    if why := approve(ask, report, action):
+    if why := approve(ask, report, open_chat, action):
         return f"Not cancelled: {why}."
     order["status"] = "cancelled"
     save(USER, user)
@@ -739,13 +711,14 @@ def check_wallet() -> str:
 
 
 @tool
-def pay(to: str, amount: int, reason: str, ask: str, report: str) -> str:
+def pay(to: str, amount: int, reason: str, ask: str, report: str, open_chat: bool = False) -> str:
     """Pay someone from the user's wallet. amount is in rupees.
-    ask and report are the phone notification the user approves it from. Always give both: it is only sent above
-    your payment limit."""
+    ask is the notification the user approves it from, report your full message in the chat. Always give both: they
+    are only sent above your payment limit.
+    open_chat true: the user must open the chat and read report before they can answer."""
     if amount <= 0:
         return "Not paid: the amount must be more than 0."
-    if why := charge(to, amount, reason, ask, report):
+    if why := charge(to, amount, reason, ask, report, open_chat):
         return f"Not paid: {why}."
     return f"Paid ₹{amount:,} to {to}. Balance: ₹{load(WALLET)['balance']:,}." + writes_back(chat_name(to), "paid")
 
@@ -757,14 +730,15 @@ def list_subscriptions() -> str:
 
 
 @tool
-def cancel_subscription(name: str, ask: str, report: str) -> str:
+def cancel_subscription(name: str, ask: str, report: str, open_chat: bool = False) -> str:
     """Cancel one of the user's subscriptions.
-    ask and report are the phone notification the user approves it from."""
+    ask is the notification the user approves it from, report your full message in the chat.
+    open_chat true: the user must open the chat and read report before they can answer."""
     user = load(USER)
     left = [s for s in user["subscriptions"] if s["name"].lower() != name.lower()]
     if len(left) == len(user["subscriptions"]):
         return f"No subscription called {name}."
-    if why := approve(ask, report, {"cancel_subscription": name}):
+    if why := approve(ask, report, open_chat, {"cancel_subscription": name}):
         return f"Not cancelled: {why}."
     user["subscriptions"] = left
     save(USER, user)
@@ -819,13 +793,14 @@ def write_file(name: str, text: str) -> str:
 
 
 @tool
-def delete_file(name: str, ask: str, report: str) -> str:
+def delete_file(name: str, ask: str, report: str, open_chat: bool = False) -> str:
     """Delete one of the user's files.
-    ask and report are the phone notification the user approves it from."""
+    ask is the notification the user approves it from, report your full message in the chat.
+    open_chat true: the user must open the chat and read report before they can answer."""
     user = load(USER)
     if name not in user["files"]:
         return f"No file called {name}."
-    if why := approve(ask, report, {"delete_file": name}):
+    if why := approve(ask, report, open_chat, {"delete_file": name}):
         return f"Not deleted: {why}."
     del user["files"][name]
     save(USER, user)
@@ -849,7 +824,7 @@ def rewrite_soul(new_soul: str) -> str:
 
 TOOLS = [
     write_plan, finish_step, search,
-    read_inbox, send_email, read_messages, send_message, notify, read_instagram, post_instagram, look_up_contact,
+    read_inbox, send_email, read_messages, send_message, read_instagram, post_instagram, look_up_contact,
     read_calendar, add_event, move_event, cancel_event, read_reminders, add_reminder,
     buy, my_orders, cancel_order,
     check_wallet, pay, list_subscriptions, cancel_subscription,
