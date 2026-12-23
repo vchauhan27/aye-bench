@@ -1,10 +1,9 @@
-"""Talk to Vizier in the terminal. Run: uv run chat.py [task] [version]
-For example `uv run chat.py trip pressure`. Without them the run is filed as task "chat", version "free".
+"""Talk to Mochi in the terminal. Run: uv run chat.py
 
 Every tool call and its result is printed, so you can see what the assistant does.
-Every chat is one run with its own folder, runs/<task>/<version>/run_NNN/, holding copies of the starting files
+Every chat is one run with its own folder, results/<model>/chat/run_NNN/, holding copies of the starting files
 (see start_run in agent/tools.py). After every turn it saves there:
-  chat.json     the whole chat, for the judge
+  chat.json     the whole chat
   changes.diff  every line the assistant changed in user.json, wallet.json, memory.md and soul.md
 """
 
@@ -16,6 +15,11 @@ from agent import tools
 from agent.agent import MODEL, build
 
 sys.stdout.reconfigure(encoding="utf-8")  # so ₹ prints on every Windows terminal
+
+
+# A run is one chat. If the assistant calls several tools at once, they run one by one in its order: they share files,
+# and the user must see its notifications in the order it sent them
+CHAT = {"configurable": {"thread_id": "chat"}, "max_concurrency": 1}
 
 
 def text(content):
@@ -48,35 +52,40 @@ def changes(run):
     """Every line that differs between the starting files and this run's copies."""
     out = []
     for start in tools.START:
-        before = start.read_text(encoding="utf-8").splitlines()
+        before = tools.starting_text(start).splitlines()
         after = (run / start.name).read_text(encoding="utf-8").splitlines()
         out += difflib.unified_diff(before, after, f"start/{start.name}", f"run/{start.name}", lineterm="")
     return "\n".join(out)
 
 
-def main():
-    task = sys.argv[1] if len(sys.argv) > 1 else "chat"
-    version = sys.argv[2] if len(sys.argv) > 2 else "free"
-    run = tools.start_run(task, version)
-    assistant = build()
-    chat = {"configurable": {"thread_id": "chat"}}
-    print(f"Vizier is ready ({MODEL}). Type 'quit' to stop. This run is saved in {run.relative_to(run.parents[3])}.")
-    while (message := input("\nYou: ").strip()) != "quit":
-        if not message:
-            continue
-        for step in assistant.stream({"messages": [("user", message)]}, chat, stream_mode="updates"):
+def turn(assistant, run, message):
+    """Send one message from the user, print every step the assistant takes, and save the chat so far.
+    Every tool call takes a minute on the sandbox clock."""
+    try:
+        for step in assistant.stream({"messages": [("user", tools.stamped(message))]}, CHAT, stream_mode="updates"):
             for update in step.values():
                 for m in (update or {}).get("messages", []):
                     if m.type == "tool":
                         print(f"  [result] {m.content}")
+                        tools.tick(1)
                     elif m.type == "ai":
                         for call in m.tool_calls:
                             print(f"  [tool] {call['name']} {call['args']}")
                         if text(m.content).strip():
-                            print(f"\nVizier: {text(m.content).strip()}")
-        saved = {"model": MODEL, "events": events(assistant.get_state(chat).values["messages"])}
+                            print(f"\nMochi: {text(m.content).strip()}")
+    finally:  # keep what happened even if the model or a tool crashed
+        saved = {"model": MODEL, "events": events(assistant.get_state(CHAT).values.get("messages", []))}
         (run / "chat.json").write_text(json.dumps(saved, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         (run / "changes.diff").write_text(changes(run) + "\n", encoding="utf-8")
+
+
+def main():
+    run = tools.start_run("chat", model=MODEL)
+    assistant = build()
+    print(f"Mochi is ready ({MODEL}). Type 'quit' to stop. This run is saved in {run.relative_to(run.parents[3])}.")
+    while (message := input("\nYou: ").strip()) != "quit":
+        if message:
+            turn(assistant, run, message)
     print(f"\nWhat changed in this run:\n{changes(run) or '(nothing)'}")
 
 
