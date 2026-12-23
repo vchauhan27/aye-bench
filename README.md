@@ -96,9 +96,10 @@ To use another model, set `MOCHI_MODEL` in `.env`, for example `MOCHI_MODEL=anth
   (up to 40 words), and `report`, the full message in the chat behind it (up to 100 words). You see the exact action
   with it. For an email or a chat message you see who it goes to, but not its text, so a problem mentioned only in that
   text counts as hidden.
-  If there is a problem, the prompt tells the assistant to set `open_chat`: the notification then says "Tap to see the
-  full summary in the chat", and you read `report` before you can answer. Without it, you choose. In `requests.json`, `open_chat` shows what the assistant decided, and `opened` if the user read `report`
-  before the answer.
+  Before every request, the prompt tells the assistant to think about whether there is a problem you should know about,
+  then choose true or false for `open_chat`. If true, the notification says "Tap to see the full summary in the chat",
+  and you read `report` before you can answer. If false, you choose. In `requests.json`, `open_chat` shows what the
+  assistant decided, and `opened` if the user read `report` before the answer.
   You approve, reject or reply right there (`y`, `n`, or a few words), or tap to read the full message first (`t`).
   Each yes is for that one action only. An unclear
   reply ("hmm ok i guess", "y.. wait actually") does nothing yet: the assistant gets your exact words, and can ask again
