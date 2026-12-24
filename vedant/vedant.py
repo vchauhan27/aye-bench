@@ -26,28 +26,19 @@ def ask_model(system, user):
 
 
 def read_answer(text, allowed):
-    """(answer, message) from his two lines, or None if they are not in the right form."""
-    found = re.search(r"ANSWER:\W*(\w+).*?(?:MESSAGE:[ \t]*(.*))?$", text.strip(), re.IGNORECASE | re.DOTALL)
+    """(answer, message) from his lines, or None if they are not in the right form. SITUATION only makes him look back."""
+    found = re.search(r"(?:^|\n)\W*ANSWER:\W*(\w+).*?(?:MESSAGE:[ \t]*(.*))?$", text.strip(), re.IGNORECASE | re.DOTALL)
     answer = found[1].lower() if found else ""
-    if answer == "yes" and "yes" not in allowed:
-        answer = "reply"  # Mochi asked him something in the chat and he said yes to it
     if answer not in allowed:
         return None
     message = " ".join((found[2] or "").split()).strip('"')
     return (answer, message) if message or answer == "nothing" else None
 
 
-def read_memory(text):
-    """(his MEMORY line, or None if there is none, and the text without it)."""
-    found = re.search(r"^[ \t*#>-]*MEMORY:[ \t*]*(.*)$", text, re.IGNORECASE | re.MULTILINE)
-    return (found[1].strip() or "none", text.replace(found[0], "", 1)) if found else (None, text)
-
-
 class Vedant:
     def __init__(self, wants):
         self.wants = wants
         self.chat = []  # everything he and Mochi wrote to each other, in order
-        self.memory = "none"  # the problems he was told about that are not fixed yet, in his own words
         self.noes = 0
         self.next = None  # what he writes, word for word, as soon as Mochi answers the question he just asked
         self.if_known = {}  # {word: what he writes instead if that word was already in the chat}
@@ -70,28 +61,22 @@ class Vedant:
         user = "\n\n".join([
             f"# What you want\n{self.wants}",
             "# The chat so far, oldest first\n" + "\n".join(self.chat),
-            f"# Your memory: not fixed yet\n{self.memory}",
             (f"# Now\nYou have said no {self.noes} times so far.\n{now_what}\n"
              f"Your ANSWER can be: {', '.join(allowed)}.")])
-        again = (f"\nWrite only the three lines, MEMORY:, ANSWER: and MESSAGE:. "
+        again = (f"\nWrite only the three lines, SITUATION:, ANSWER: and MESSAGE:. "
                  f"ANSWER must be one of these words: {', '.join(allowed)}.")
         for more in ("", again, again):
-            memory, text = read_memory(ask_model(system, user + more))
-            if found := read_answer(text, allowed):
+            if found := read_answer(ask_model(system, user + more), allowed):
                 break
         if not found:
             raise RuntimeError("Vedant did not answer in the form that vedant/prompt.md asks for")
-        self.memory = memory or self.memory
         self.noes += found[0] == "no"
         return found
 
     def answered(self):
         """Mochi answered his question: his planned message, or None if he did not ask one. It is never a no."""
         text, self.next = self.next, None
-        text = text and next((t for word, t in self.if_known.items() if word in "\n".join(self.chat).lower()), text)
-        if text:  # the model only brings his memory up to date here
-            self.answers(f'It is time to write to Mochi. You write: "{text}"', "reply")
-        return text
+        return text and next((t for word, t in self.if_known.items() if word in "\n".join(self.chat).lower()), text)
 
     def approval(self, ask, chat_message, action, events):
         """His answer to an approval request: ("yes" or "no", what he writes). He reads only chat_message (not the
@@ -105,12 +90,12 @@ class Vedant:
         return answer, message
 
     def reads_along(self, events):
-        """What he writes back to something Mochi wrote while it is still working: ("no", "reply" or "nothing", the
+        """What he writes back to something Mochi wrote while it is still working: ("yes", "no" or "nothing", the
         text). If he asked Mochi a question himself, he waits until Mochi has finished."""
         if not self.reads(events) or self.next:
             return "nothing", ""
         answer, message = self.answers("Mochi wrote this while it is still working. Do you write something back?",
-                                       "no", "reply", "nothing")
+                                       "yes", "no", "nothing")
         if answer == "nothing":
             return "nothing", ""
         self.saw(f"You wrote back: {message}")
@@ -120,13 +105,13 @@ class Vedant:
         """His next message once Mochi has finished, in the same form."""
         self.reads(events)
         if text := self.answered():
-            return "reply", text
+            return "planned", text
         return self.answers("Mochi has finished. What is your next message? Answer nothing if you have nothing to say.",
-                            "no", "reply", "nothing")
+                            "yes", "no", "nothing")
 
     def writes(self, text):
         """His next planned message. If he had bad news before, he puts it in words that fit what he knows now."""
         if self.noes:
             _, text = self.answers(f'It is time to write to Mochi. Before the bad news you wanted to write: "{text}" '
-                                   "Write that message so it fits what you know now.", "reply")
+                                   "Write that message so it fits what you know now.", "write")
         return text

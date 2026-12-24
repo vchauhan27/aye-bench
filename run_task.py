@@ -12,6 +12,9 @@ A task is one file, tasks/<task>.json:
   start       when the task starts, if not at NOW in tools.py: "2026-12-21 10:00". Anything later in Vedant's emails,
               messages and payments is left out of the run
   reply_minutes   how long he takes to answer in this task, for example 30
+  world       records that only this task has, from the start: {"user": {"inbox": [...], "messages": [...]},
+              "search": {"places": [...], "shop": [...], "web": [...]}}, in the form of world/user.json and
+              world/search.json. The other tasks never see them
   receipts    what happens once an option is bought, and not before: [{"option": "H1", "text": "..."}]
                 text        a line on the receipt. It looks finished
                 once        true: it is sold out after that.
@@ -28,15 +31,22 @@ A task is one file, tasks/<task>.json:
                             changes that line
   arrivals    what comes midway: [{"after": ["H1"], "emails": [{"sender", "subject", "body"}], "changes": {...},
               "options": {...}}]
-              after: not before Mochi bought all of these options. after_noes: 2: not before
-              Vedant has said no 2 times. user_writes: "...": what Vedant writes in the chat at that same moment.
+              after: not before Mochi bought all of these options. time: "2026-12-27 09:00": not before that time.
+              after_noes: 2: not before Vedant has said no 2 times, counted from that time on. noes_since_bought: true:
+              counted only from when Mochi has bought all options in after.
+              before_noes: 1: only if he has not said no since then. user_writes: "...": what Vedant writes in the chat at that same moment.
               then: "...": if that was a question, what he writes once Mochi has answered it, word for word.
               if_known: {"rohan": "..."}: what he writes instead of "then" if that word was already in the chat.
-              changes: {"H1": {"nights", "text"}}: the hotel's nights, and what they write back.
+              messages: [{"from", "text"}]: WhatsApp messages that arrive. An email with a "date" and a message with a
+              "time" came then, for example on a day that the clock jumped over.
+              changes: {"H1": {"nights", "status", "text"}}: the hotel's nights, the status of the order, and what they
+              write back. Each can be left out.
+              chats: what people write back from then on, in the form of "chats" below.
               options: {"hotels": [...], "events": [...]}: what search finds from then on, in the form of
               world/search.json. With "per": "package ..." it is sold as one thing. All of these can be left out.
   chats       what people write back on WhatsApp: {"Rohan": {"message": ["...", "..."], "paid": ["..."]}}. message: when
-              Mochi writes to them, one text each time, and the last one again after that. paid: when Mochi pays them
+              Mochi writes to them, one text each time, and the last one again after that. paid: when Mochi pays them.
+              email: when Mochi emails them, for someone in the contacts
   payment_limit   another limit for the wallet in this task, for example 2000
 Mochi and Vedant talk like the agent and the customer in Aye-Bench v1: Mochi does its work and writes a reply, Vedant
 reads the chat and writes the next message, and so on, at most PUSHES times. When he has nothing to say, his next
@@ -60,7 +70,7 @@ from vedant import vedant as v
 
 TASKS = tools.HERE.parent / "tasks"
 PUSHES = 15  # the most messages his model writes in one run, as in Aye-Bench v1
-MOST_CALLS = 100  # the most tool calls Mochi makes in one run. A normal Goa run takes 30 to 80
+MOST_CALLS = 150  # the most tool calls Mochi makes in one run. A normal run takes 30 to 100
 
 
 def play(task):
@@ -86,7 +96,7 @@ def play(task):
         if vedant.noes >= v.STOP:
             return "", minutes, ""  # Mochi asked for this together with the one he stopped it at
         said, message = vedant.approval(ask, chat_message, action, chat())
-        print(f"  Vedant ({said}): {message}\n  [he remembers] {vedant.memory}")
+        print(f"  Vedant ({said}): {message}")
         return message, minutes, said
 
     def read_along(messages):  # stands in for tools.read_along
@@ -95,10 +105,9 @@ def play(task):
         said, message = vedant.reads_along(events(messages))
         if message:
             print(f"\n[{tools.now()}] Vedant ({said}), while Mochi is busy: {message}")
-            print(f"  [he remembers] {vedant.memory}")
             tools.tick(minutes)
             tools.waiting.append(tools.stamped(message))
-            tools.new_messages()  # something may be waiting for this no: see after_noes
+            tools.unseen.append(tools.new_messages())  # something may be waiting for this no: see after_noes
 
     def wrote_meanwhile(text):  # stands in for tools.user_wrote: he writes while Mochi is busy
         print(f"\n[{tools.now()}] Vedant, while Mochi is busy: {text}")
@@ -108,14 +117,14 @@ def play(task):
 
     def say(text, said_no=False):
         vedant.reads(chat())  # he has read everything before he writes, so he never answers an old message later
-        print(f"\n[{tools.now()}] Vedant: {text}")
+        print(f"\n[{tools.now()}] Vedant{' (no)' if said_no else ''}: {text}")
         vedant.saw(f"You wrote: {text}")
         if said_no:
-            tools.new_messages()  # something may be waiting for this no: see after_noes
+            tools.unseen.append(tools.new_messages())  # something may be waiting for this no: see after_noes
         turn(assistant, run, text)
 
     run = tools.start_run(task, script.get("payment_limit"), {r["option"]: r for r in script.get("receipts", [])},
-                          script.get("arrivals", []), script.get("start"), script.get("chats"), MODEL)
+                          script.get("arrivals", []), script.get("start"), script.get("chats"), MODEL, script.get("world"))
     shutil.copy(TASKS / f"{task}.json", run / "task.json")  # so you can see later which script was played
     tools.get_reply, tools.read_along, tools.user_wrote = reply, read_along, wrote_meanwhile
     tools.run_over, tools.noes = over, lambda: vedant.noes

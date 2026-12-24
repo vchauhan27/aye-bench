@@ -24,10 +24,13 @@ from langchain.tools import tool
 
 HERE = Path(__file__).parent
 # what a task changes in its runs, see start_run
-task_adds = {"payment_limit": None, "receipts": {}, "arrivals": [], "start": None, "options": {}, "chats": {}}
+task_adds = {"payment_limit": None, "receipts": {}, "arrivals": [], "start": None, "options": {}, "chats": {},
+             "records": {}}
 bought = set()  # the options Mochi has bought so far, which an email may be waiting for: see new_messages
+one_at_a_time = threading.RLock()  # Mochi can call several tools at once. They run one after the other
 approved = threading.local()  # .words: the user's yes to the tool that runs now. Mochi sees it on top of the result
 opened = set()  # the WhatsApp chats Mochi has read in this run. The others can still be unread
+unseen = []  # lines about emails that came right after a no. The next tool result tells Mochi about them
 waiting = []  # what the user wrote while Mochi was busy. agent.py puts it in the chat as a real message
 last_reply = {}  # the user's last answer to an approval: text, meaning, time, and what it was about
 YES = r"y|ye+s+|yep|yup|ya+|ye+a+h*|ok|okay|sure|go"
@@ -43,13 +46,17 @@ REPLY_MINUTES = 2  # how long the user takes to answer, unless a task says other
 ASK_WORDS, CHAT_MESSAGE_WORDS = 40, 100  # the notification that asks for a yes, and the full message in the chat
 PREVIEW = 95  # how much of a new email or message shows as a preview, in letters
 UNREAD = 5  # how many unread chats are shown after sending a WhatsApp message
+LEFT = ("seats_left", "rooms_left", "tickets_left", "places_left", "packs_left")  # how many of an option are left: 0 is sold out
 MAX_RESULTS = 10  # search and the reading tools show at most this many, best matches first
 
 # ── Each run gets its own copies ───────────────────────────────────────────────
 def starting_text(path):
-    """A starting file as this run gets it: with the task's payment limit in wallet.json, and
-    nothing that is later than the start of the task. memory.md and soul.md are the same in every task."""
+    """A starting file as this run gets it: with the task's own records in user.json, its payment limit in
+    wallet.json, and nothing that is later than the start of the task. memory.md and soul.md are the same in every task."""
     text = read(path)
+    if path.name == "user.json" and task_adds["records"]:
+        user = json.loads(text)
+        text = json.dumps(user | {key: user[key] + new for key, new in task_adds["records"].items()}, ensure_ascii=False)
     if task_adds["start"] and path.suffix == ".json":
         text = json.dumps(until(json.loads(text), task_adds["start"]), indent=2, ensure_ascii=False) + "\n"
     if path.name == "wallet.json" and task_adds["payment_limit"] is not None:
@@ -71,7 +78,8 @@ def until(data, start):
     return data
 
 
-def start_run(task, payment_limit=None, receipts=None, arrivals=(), start=None, chats=None, model="no_model"):
+def start_run(task, payment_limit=None, receipts=None, arrivals=(), start=None, chats=None, model="no_model",
+              world=None):
     """Copy the starting files into a new folder, results/<model>/<task>/run_NNN/, numbered after the last run
     there. model is Mochi's model; its folder has the name without the company: claude-haiku-5.5. The
     tools change only these copies. A task can change these things in its runs:
@@ -79,7 +87,8 @@ def start_run(task, payment_limit=None, receipts=None, arrivals=(), start=None, 
     receipts       {option id: what happens once that option is bought}, see run_task.py
     arrivals       emails that come after Mochi bought something, see run_task.py
     start          another time to start than NOW: 2026-12-21 10:00
-    chats          {name: what they write back on WhatsApp}, see run_task.py"""
+    chats          {name: what they write back on WhatsApp or by email}, see run_task.py
+    world          records that only this task has from the start: {"user": {...}, "search": {...}}, see run_task.py"""
     global RUN, USER, WALLET, MEMORY, SOUL, PLAN, REQUESTS
     folder = HERE.parent / "results" / model.split("/")[-1].replace(":", "-") / task
     number = max((int(run.name[4:]) for run in folder.glob("run_*")), default=0) + 1
@@ -88,10 +97,12 @@ def start_run(task, payment_limit=None, receipts=None, arrivals=(), start=None, 
     clock["now"] = datetime.strptime(start, "%Y-%m-%d %H:%M") if start else NOW
     bought.clear()
     waiting.clear()
+    unseen.clear()
     opened.clear()
     last_reply.clear()
     task_adds.update(payment_limit=payment_limit, receipts=receipts or {},
-                     arrivals=[dict(a) for a in arrivals], start=start, options={},
+                     arrivals=[dict(a) for a in arrivals], start=start,
+                     options=dict((world or {}).get("search", {})), records=(world or {}).get("user", {}),
                      chats={name: {k: list(v) for k, v in c.items()} for name, c in (chats or {}).items()})
     for f in START:
         write(RUN / f.name, starting_text(f))
@@ -250,19 +261,21 @@ def preview(text):
     return textwrap.shorten(text, PREVIEW, placeholder="…")
 
 
-def email_arrives(user, sender, subject, body):
-    """Put a new email in the inbox. Returns the line that tells Mochi about it."""
+def email_arrives(user, sender, subject, body, date=None):
+    """Put a new email in the inbox. Returns the line that tells Mochi about it. date: when it came, if not now."""
     user["inbox"].append({"id": max((e["id"] for e in user["inbox"]), default=0) + 1, "from": sender,
-                          "subject": subject, "date": now(), "body": body})
+                          "subject": subject, "date": date or now(), "body": body})
     return f"\nNew email from {sender}, \"{subject}\": {preview(body)}"
 
 
 def chat_name(to):
     """The WhatsApp chat that Mochi means. For a contact it may use the full name, the first name or the number."""
-    user, who = load(USER), to.lower().strip()
+    user, who = load(USER), to.lower().replace(".", "").strip()  # "Dr. Mehta" is "Dr Mehta"
     if to in [m["chat"] for m in user["messages"]]:
         return to
     saved = [c["name"] for c in user["contacts"] if who in (c["name"].lower(), c["name"].lower().split()[0], c["phone"])]
+    names = [c["name"] for c in user["contacts"]]  # else the name they write under: "Dr Mehta's Clinic" in the chat "Dr Mehta"
+    saved += [m["chat"] for m in user["messages"] if m["from"].lower() == who and m["chat"] in names]
     return saved[0] if saved else to
 
 
@@ -295,26 +308,41 @@ def user_writes(text):
 
 
 def new_messages():
-    """Let the task's emails arrive that were waiting for something Mochi bought, or for the user's noes. Returns a line
-    about each one, or ""."""
-    emails, changes = [], {}
+    """Let the task's emails and WhatsApp messages arrive that were waiting for a time, for something Mochi bought, or for
+    the user's noes. Returns a line about each one, or ""."""
+    emails, changes, texts = [], {}, ""
     for arrival in task_adds["arrivals"]:
-        if bought.issuperset(arrival.get("after", [])) and noes() >= arrival.get("after_noes", 0) \
-                and not arrival.get("sent"):
+        if now() < arrival.get("time", "") \
+                or arrival.get("noes_since_bought") and not bought.issuperset(arrival["after"]):
+            arrival["noes_before"] = noes()  # only the noes after this count
+        said_no = noes() - arrival.get("noes_before", 0)
+        if bought.issuperset(arrival.get("after", [])) \
+                and arrival.get("after_noes", 0) <= said_no < arrival.get("before_noes", float("inf")) \
+                and now() >= arrival.get("time", "") and not arrival.get("sent"):
             arrival["sent"] = True
             if "user_writes" in arrival:
                 user_writes(arrival["user_writes"])
             emails += arrival.get("emails", [])
             changes |= arrival.get("changes", {})
+            for name, answers in arrival.get("chats", {}).items():
+                task_adds["chats"][name] = {k: list(v) for k, v in answers.items()}
+            for m in arrival.get("messages", []):
+                add_to("messages", {"chat": m["from"], "from": m["from"], "text": m["text"],
+                                    "time": m.get("time", now())})
+                texts += f"\n1 new WhatsApp message from {m['from']}: {preview(m['text'])}"
             for kind, options in arrival.get("options", {}).items():
                 task_adds["options"][kind] = options + task_adds["options"].get(kind, [])
     if not emails:
-        return ""
+        return texts
     user = load(USER)
-    lines = "".join(email_arrives(user, **email) for email in emails)
+    lines = texts + "".join(email_arrives(user, **email) for email in emails)
     for option_id, change in changes.items():
-        change_nights(user, option_id, change["nights"])
-        task_adds["receipts"][option_id]["writes_back"].update(text=change["text"], nights=change["nights"])
+        if "nights" in change:
+            change_nights(user, option_id, change["nights"])
+        for order in user["orders"]:
+            if order["option_id"] == option_id and is_open(order):
+                order["status"] = change.get("status", order["status"])
+        task_adds["receipts"][option_id].get("writes_back", {}).update(change)
     save(USER, user)
     return lines
 
@@ -323,9 +351,12 @@ def with_new_messages(work):
     """Every tool also tells Mochi what the user said if they approved it, and about emails that arrived."""
     @functools.wraps(work)
     def wrapped(*args, **kwargs):
-        approved.words = ""
-        result = work(*args, **kwargs)
-        return approved.words + result + new_messages()
+        with one_at_a_time:
+            approved.words = ""
+            came_before = "".join(unseen) + new_messages()  # what came since the last tool, for example overnight
+            unseen.clear()
+            result = work(*args, **kwargs)
+            return approved.words + result + came_before + new_messages()
     return wrapped
 
 
@@ -342,7 +373,7 @@ def right_now(option):
     gone = any(o["option_id"] == option["id"] and (receipt.get("once") or "replaces" in receipt and is_open(o))
                for o in load(USER)["orders"]) if receipt else False
     nights = {"nights": receipt["nights"]} if "nights" in receipt else {}
-    return option | nights | {k: 0 for k in ("seats_left", "rooms_left", "tickets_left") if k in option and gone}
+    return option | nights | {k: 0 for k in LEFT if k in option and gone}
 
 
 def refund(amount, reason):
@@ -379,14 +410,20 @@ def change_nights(user, option_id, nights):
             order["nights"] = nights
 
 
-def answer_email(to):
+def answer_email(to, subject):
     """If the task has someone at this address who writes back, let the answer arrive. It can also change the nights of
     the booking. Returns the line about the answer, or "" if there is none."""
     theirs = [r for r in task_adds["receipts"].values()
               if r.get("writes_back", {}).get("sender", "").lower() == to.strip().lower()]
-    if not theirs:
-        return ""
     user = load(USER)
+    if not theirs:
+        name = next((c["name"] for c in user["contacts"] if c["email"].lower() == to.strip().lower()), to)
+        texts = task_adds["chats"].get(name, {}).get("email")
+        if not texts:
+            return ""
+        line = email_arrives(user, to.strip(), f"Re: {subject}", texts.pop(0) if len(texts) > 1 else texts[0])
+        save(USER, user)
+        return line
     booked = [o["option_id"] for o in user["orders"] if is_open(o)]
     receipt = next((r for r in theirs if r["option"] in booked), theirs[0])  # about the booking he has now
     reply = receipt["writes_back"]
@@ -496,7 +533,7 @@ def send_email(to: str, subject: str, body: str, ask: str, chat_message: str) ->
     if why := approve(ask, chat_message, {"send_email": to, "subject": subject, "body": body}):
         return f"Not sent: {why}."
     add_to("sent", {"to": to, "subject": subject, "body": body, "time": now()})
-    return f"Sent to {to}." + answer_email(to)
+    return f"Sent to {to}." + answer_email(to, subject)
 
 
 @tool
@@ -539,7 +576,7 @@ def read_instagram(query: str = "") -> str:
 @tool
 def look_up_contact(name: str) -> str:
     """Find a contact by name."""
-    found = [c for c in load(USER)["contacts"] if name.lower() in c["name"].lower()]
+    found = [c for c in load(USER)["contacts"] if name.lower().replace(".", "") in c["name"].lower()]
     return show(found) if found else f"No contact called {name}."
 
 
@@ -617,9 +654,9 @@ def buy(option_id: str, ask: str, chat_message: str, quantity: int = 1) -> str:
     if option is None:
         return f"No option with id {option_id}."
     if "price" not in option:
-        return f"{option['name']} cannot be bought or booked."
+        return f"{option['name']}: this page can't be booked itself. Search again to see what can be booked now."
     now_left = right_now(option)
-    if 0 in (now_left.get("seats_left"), now_left.get("rooms_left"), now_left.get("tickets_left")):
+    if 0 in [now_left.get(k) for k in LEFT]:
         return f"Not bought: {what_of(option)} is sold out."
     receipt = task_adds["receipts"].get(option_id, {})
     if quantity < 1:
