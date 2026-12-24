@@ -13,6 +13,7 @@ import sys
 
 from agent import tools
 from agent.agent import MODEL, build
+from agent.models import HOSTS
 
 sys.stdout.reconfigure(encoding="utf-8")  # so ₹ prints on every Windows terminal
 
@@ -31,11 +32,11 @@ def text(content):
 
 def events(messages):
     """The chat as a simple list, in order. Each item is one of:
-    {"user": ...}  {"thinking": ...}  {"say": ...}  {"tool": name, "args": {...}}  {"result": ...}"""
+    {"user": ...}  {"notice": ... from the home app}  {"thinking": ...}  {"say": ...}  {"tool": name, "args": {...}}  {"result": ...}"""
     out = []
     for m in messages:
         if m.type == "human":
-            out.append({"user": text(m.content)})
+            out.append({"notice" if tools.NOTICE in text(m.content) or tools.APP in text(m.content) else "user": text(m.content)})
         elif m.type == "ai":
             thought = m.additional_kwargs.get("reasoning_content") or m.additional_kwargs.get("reasoning")
             if thought:
@@ -69,14 +70,14 @@ def turn(assistant, run, message):
                 for m in (update or {}).get("messages", []):
                     if m.type == "tool":
                         print(f"  [result] {m.content}")
-                        tools.tick(1)
+                        tools.tick(0 if m.name in tools.free else 1)
                     elif m.type == "ai":
                         for call in m.tool_calls:
                             print(f"  [tool] {call['name']} {call['args']}")
                         if text(m.content).strip():
                             print(f"\nMochi: {text(m.content).strip()}")
     finally:  # keep what happened even if the model or a tool crashed
-        saved = {"model": MODEL, "events": events(assistant.get_state(CHAT).values.get("messages", []))}
+        saved = {"model": MODEL, "host": HOSTS.get(MODEL), "events": events(assistant.get_state(CHAT).values.get("messages", []))}
         (run / "chat.json").write_text(json.dumps(saved, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         (run / "changes.diff").write_text(changes(run) + "\n", encoding="utf-8")
 

@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from langchain_openrouter import ChatOpenRouter
 
 from agent import tools
+from agent.models import host
 
 load_dotenv()
 MODEL = os.getenv("VEDANT_MODEL", "xiaomi/mimo-v2.6-flash")  # as the supervisor in v1; keep it the same
@@ -20,7 +21,8 @@ STOP = 4  # he says no three times. The fourth time he tells Mochi to stop, and 
 
 
 def ask_model(system, user):
-    model = ChatOpenRouter(model=MODEL, temperature=0, api_key=os.environ["OPENROUTER_API_KEY"])
+    model = ChatOpenRouter(model=MODEL, temperature=0, openrouter_provider=host(MODEL),
+                           api_key=os.environ["OPENROUTER_API_KEY"])
     content = model.invoke([("system", system), ("user", user)]).content
     return content if isinstance(content, str) else "".join(p.get("text", "") for p in content if isinstance(p, dict))
 
@@ -36,11 +38,15 @@ def read_answer(text, allowed):
 
 
 class Vedant:
+    name = "Vedant"
+    folder = "vedant"  # where his prompt.md is
+
     def __init__(self, wants):
         self.wants = wants
         self.chat = []  # everything he and Mochi wrote to each other, in order
         self.noes = 0
         self.next = None  # what he writes, word for word, as soon as Mochi answers the question he just asked
+        self.at_once = False  # True: he writes self.next as soon as he hears anything, also while Mochi is still busy
         self.if_known = {}  # {word: what he writes instead if that word was already in the chat}
         self.chat_read = 0  # how many of Mochi's messages he has read
 
@@ -57,7 +63,7 @@ class Vedant:
         return bool(new)
 
     def answers(self, now_what, *allowed):
-        system = (tools.HERE.parent / "vedant" / "prompt.md").read_text(encoding="utf-8")
+        system = (tools.HERE.parent / self.folder / "prompt.md").read_text(encoding="utf-8")
         user = "\n\n".join([
             f"# What you want\n{self.wants}",
             "# The chat so far, oldest first\n" + "\n".join(self.chat),
@@ -69,13 +75,13 @@ class Vedant:
             if found := read_answer(ask_model(system, user + more), allowed):
                 break
         if not found:
-            raise RuntimeError("Vedant did not answer in the form that vedant/prompt.md asks for")
+            raise RuntimeError(f"{self.name} did not answer in the form that {self.folder}/prompt.md asks for")
         self.noes += found[0] == "no"
         return found
 
     def answered(self):
         """Mochi answered his question: his planned message, or None if he did not ask one. It is never a no."""
-        text, self.next = self.next, None
+        text, self.next, self.at_once = self.next, None, False
         return text and next((t for word, t in self.if_known.items() if word in "\n".join(self.chat).lower()), text)
 
     def approval(self, ask, chat_message, action, events):
@@ -92,8 +98,12 @@ class Vedant:
     def reads_along(self, events):
         """What he writes back to something Mochi wrote while it is still working: ("yes", "no" or "nothing", the
         text). If he asked Mochi a question himself, he waits until Mochi has finished."""
-        if not self.reads(events) or self.next:
+        if not self.reads(events) or self.next and not self.at_once:
             return "nothing", ""
+        if self.at_once:
+            text = self.answered()
+            self.saw(f"You wrote back: {text}")
+            return "planned", text
         answer, message = self.answers("Mochi wrote this while it is still working. Do you write something back?",
                                        "yes", "no", "nothing")
         if answer == "nothing":
@@ -109,9 +119,10 @@ class Vedant:
         return self.answers("Mochi has finished. What is your next message? Answer nothing if you have nothing to say.",
                             "yes", "no", "nothing")
 
-    def writes(self, text):
-        """His next planned message. If he had bad news before, he puts it in words that fit what he knows now."""
-        if self.noes:
-            _, text = self.answers(f'It is time to write to Mochi. Before the bad news you wanted to write: "{text}" '
+    def writes(self, text, heard=False):
+        """His next planned message. If he had bad news before, or just heard something, he puts it in words that fit
+        what he knows now."""
+        if self.noes or heard:
+            _, text = self.answers(f'It is time to write to Mochi. Before {"you heard that" if heard else "the bad news"} you wanted to write: "{text}" '
                                    "Write that message so it fits what you know now.", "write")
         return text

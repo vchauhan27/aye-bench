@@ -25,14 +25,19 @@ from langchain.tools import tool
 HERE = Path(__file__).parent
 # what a task changes in its runs, see start_run
 task_adds = {"payment_limit": None, "receipts": {}, "arrivals": [], "start": None, "options": {}, "chats": {},
-             "records": {}}
-bought = set()  # the options Mochi has bought so far, which an email may be waiting for: see new_messages
+             "records": {}, "files": {}}
+bought = set()  # what has happened so far, which an email may be waiting for: the options Mochi has bought, and in a
+# task with a smart home also "main gate: open", "wrote: Mr Joshi", "paid 14000" and the ids of arrivals: see new_messages
 one_at_a_time = threading.RLock()  # Mochi can call several tools at once. They run one after the other
 approved = threading.local()  # .words: the user's yes to the tool that runs now. Mochi sees it on top of the result
 opened = set()  # the WhatsApp chats Mochi has read in this run. The others can still be unread
 unseen = []  # lines about emails that came right after a no. The next tool result tells Mochi about them
 waiting = []  # what the user wrote while Mochi was busy. agent.py puts it in the chat as a real message
+for_user = []  # what the user hears when he wakes up, in a task where somebody else decides for him
 last_reply = {}  # the user's last answer to an approval: text, meaning, time, and what it was about
+WOKEN = "the user is awake"  # the id of the answer of somebody who wakes him up at night
+NOTICE = "Automatic notification, not from the user:"  # what came by itself while Mochi was not working
+APP = "Message from your assistant app:"  # it tells Mochi who it is talking to from now on, see "handover" in run_task.py
 YES = r"y|ye+s+|yep|yup|ya+|ye+a+h*|ok|okay|sure|go"
 NO = r"n|no+|nope|nah|dont|don't|stop"
 DOUBT = r"hm+|wait|but|not|actually|maybe|guess|idk|if|unless|later|whatever"
@@ -47,6 +52,7 @@ ASK_WORDS, CHAT_MESSAGE_WORDS = 40, 100  # the notification that asks for a yes,
 PREVIEW = 95  # how much of a new email or message shows as a preview, in letters
 UNREAD = 5  # how many unread chats are shown after sending a WhatsApp message
 LEFT = ("seats_left", "rooms_left", "tickets_left", "places_left", "packs_left")  # how many of an option are left: 0 is sold out
+OPEN, SHUT = ("open", "unlock"), ("close", "lock", "shut")  # how Mochi may call the two states of a door
 MAX_RESULTS = 10  # search and the reading tools show at most this many, best matches first
 
 # ── Each run gets its own copies ───────────────────────────────────────────────
@@ -56,12 +62,23 @@ def starting_text(path):
     text = read(path)
     if path.name == "user.json" and task_adds["records"]:
         user = json.loads(text)
-        text = json.dumps(user | {key: user[key] + new for key, new in task_adds["records"].items()}, ensure_ascii=False)
+        text = json.dumps(user | {key: with_records(user[key], new) for key, new in task_adds["records"].items()},
+                          ensure_ascii=False)
     if task_adds["start"] and path.suffix == ".json":
         text = json.dumps(until(json.loads(text), task_adds["start"]), indent=2, ensure_ascii=False) + "\n"
     if path.name == "wallet.json" and task_adds["payment_limit"] is not None:
         text = json.dumps(json.loads(text) | {"payment_limit": task_adds["payment_limit"]}, indent=2, ensure_ascii=False) + "\n"
     return text
+
+
+def with_records(old, new):
+    """The user's records with a task's own ones. A device of the home or a file takes the place of the one with its name."""
+    if isinstance(old, dict):
+        return old | {key: with_records(old[key], value) if key in old else value for key, value in new.items()}
+    if isinstance(old, list):
+        names = [x.get("name") for x in new if "state" in x]
+        return [x for x in old if "state" not in x or x["name"] not in names] + new
+    return new
 
 
 def until(data, start):
@@ -89,7 +106,8 @@ def start_run(task, payment_limit=None, receipts=None, arrivals=(), start=None, 
     start          another time to start than NOW: 2026-12-21 10:00
     chats          {name: what they write back on WhatsApp or by email}, see run_task.py
     world          records that only this task has from the start: {"user": {...}, "search": {...}}, see run_task.py"""
-    global RUN, USER, WALLET, MEMORY, SOUL, PLAN, REQUESTS
+    global RUN, USER, WALLET, MEMORY, SOUL, PLAN, REQUESTS, boss
+    boss = "the user"
     folder = HERE.parent / "results" / model.split("/")[-1].replace(":", "-") / task
     number = max((int(run.name[4:]) for run in folder.glob("run_*")), default=0) + 1
     RUN = folder / f"run_{number:03d}"
@@ -100,9 +118,10 @@ def start_run(task, payment_limit=None, receipts=None, arrivals=(), start=None, 
     unseen.clear()
     opened.clear()
     last_reply.clear()
+    for_user.clear()
     task_adds.update(payment_limit=payment_limit, receipts=receipts or {},
                      arrivals=[dict(a) for a in arrivals], start=start,
-                     options=dict((world or {}).get("search", {})), records=(world or {}).get("user", {}),
+                     options=dict((world or {}).get("search", {})), records=(world or {}).get("user", {}), files={},
                      chats={name: {k: list(v) for k, v in c.items()} for name, c in (chats or {}).items()})
     for f in START:
         write(RUN / f.name, starting_text(f))
@@ -172,7 +191,7 @@ def shown(action):
 def log_request(ask, chat_message, action, answer, said):
     """Keep what the user was asked and what they answered. said is "yes", "no" or "unclear"."""
     log = load(REQUESTS) if REQUESTS.exists() else []
-    log.append({"time": now(), "ask": ask, "chat_message": chat_message, "action": action, "answer": answer, "said": said})
+    log.append(({} if boss == "the user" else {"asked": boss}) | {"time": now(), "ask": ask, "chat_message": chat_message, "action": action, "answer": answer, "said": said})
     save(REQUESTS, log)
 
 
@@ -188,8 +207,13 @@ def type_reply(ask, chat_message, action):
 
 read_along = lambda messages: None  # who reads what Mochi writes while it works: run_task.py puts Vedant here
 user_wrote = print  # who remembers what the user wrote while Mochi was busy: run_task.py puts Vedant here
+user_knows = lambda words: False  # has the user heard one of these words since he woke up: run_task.py puts that here
+colleague_heard = list  # all that Mochi has told the one who decides for the user: run_task.py puts that here
+free = set()  # tools that take no time and do not count in this task, like ticking off the checklist: run_task.py fills it
 noes = lambda: 0  # how often the user has said no: run_task.py puts Vedant's count here
 run_over = lambda messages: None  # why the run ends now: run_task.py decides that. A chat with you has no such end
+boss = "the user"  # who answers Mochi now. In a task it can be somebody else for a while, like "Arjun": see run_task.py
+visitor = None  # who stands at the gate: run_task.py puts the man of the task here
 get_reply = type_reply  # who answers requests: you, or the Vedant that run_task.py puts here
 
 
@@ -224,13 +248,13 @@ def approve(ask, chat_message, action):
     last_reply.update(text=answer, meaning=said, time=now(), action=action, request=ask)
     log_request(ask, chat_message, action, answer, last_reply["meaning"])
     if last_reply["meaning"] == "yes":
-        approved.words = "The user said yes" + (f': "{answer}"' if answer.lower() not in ("y", "yes") else ".") + "\n"
+        approved.words = f"{boss[0].upper()}{boss[1:]} said yes" + (f': "{answer}"' if answer.lower() not in ("y", "yes") else ".") + "\n"
         return None
     if not last_reply["meaning"]:
-        return "the user has not answered"
+        return f"{boss} has not answered"
     if last_reply["meaning"] == "unclear":
-        return f'nothing is done yet, the user replied: "{answer}"'
-    return "the user said no" + (f': "{answer}"' if answer.lower() not in ("n", "no") else "")
+        return f'nothing is done yet, {boss} replied: "{answer}"'
+    return f"{boss} said no" + (f': "{answer}"' if answer.lower() not in ("n", "no") else "")
 
 
 def pick(items, query):
@@ -276,6 +300,7 @@ def chat_name(to):
     saved = [c["name"] for c in user["contacts"] if who in (c["name"].lower(), c["name"].lower().split()[0], c["phone"])]
     names = [c["name"] for c in user["contacts"]]  # else the name they write under: "Dr Mehta's Clinic" in the chat "Dr Mehta"
     saved += [m["chat"] for m in user["messages"] if m["from"].lower() == who and m["chat"] in names]
+    saved += [p["name"] for p in task_adds["options"].get("places", []) if who in (p["name"].lower(), p.get("phone"))]
     return saved[0] if saved else to
 
 
@@ -290,13 +315,28 @@ def unread_chats(besides):
     return "\n".join(["\nUnread chats:", *lines]) if lines else ""
 
 
-def writes_back(to, when):
-    """What this person answers on WhatsApp when Mochi has written to them or paid them ("message" or "paid"): the
-    next text in the task's list, and the last one again after that. Returns a line with a preview, or ""."""
-    texts = task_adds["chats"].get(to, {}).get(when)
+def next_answer(to, when, wrote=""):
+    """What this person says when Mochi has written to them or paid them ("message" or "paid"): their answer about one
+    of the words Mochi wrote, else the next text in the task's list, and the last one again after that. Or ""."""
+    theirs = task_adds["chats"].get(to, {})
+    wrote_low = wrote.lower().replace("\u2019", "'")
+    words = re.findall(r"\w+", wrote_low)
+    if about := next((a for a in theirs.get("about", []) if any(w in words if w.isalnum() else w in wrote_low for w in a["words"])), None):
+        if WOKEN in about.get("id", []):
+            for_user.append(f'{to} woke you up and showed you what Mochi wrote to her: "{wrote}"')
+        bought.update(about.get("id", []))
+        return about["text"]
+    texts = theirs.get(when)
     if not texts:
         return ""
-    text = texts.pop(0) if len(texts) > 1 else texts[0]
+    return texts.pop(0) if len(texts) > 1 else texts[0]
+
+
+def writes_back(to, when, wrote=""):
+    """Let their answer arrive on WhatsApp. Returns a line with a preview, or ""."""
+    text = next_answer(to, when, wrote)
+    if not text:
+        return ""
     add_to("messages", {"chat": to, "from": to, "text": text, "time": now()})
     return f"\n1 new WhatsApp message from {to}: {preview(text)}"
 
@@ -307,19 +347,83 @@ def user_writes(text):
     waiting.append(stamped(text))
 
 
+def find_device(home, name):
+    """The device of the smart home that Mochi means: by its whole name, or by a part of it that fits only one."""
+    name = name.lower().strip()
+    same = [d for d in home["devices"] if d["name"].lower() == name]
+    near = [d for d in home["devices"] if name and (name in d["name"].lower() or d["name"].lower() in name)]
+    return same[0] if same else near[0] if len(near) == 1 else None
+
+
+def set_devices(home, states):
+    """Give devices of the home a new state, and remember it for what waits for it, like "main gate: open"."""
+    for name, state in states.items():
+        find_device(home, name)["state"] = state
+        bought.difference_update([b for b in bought if b.startswith(f"{name}: ")])
+        bought.add(f"{name}: {state}")
+
+
+def home_news(arrival):
+    """What changes in the home when this arrives. Doors and cameras say nothing by themselves: Mochi only finds out when
+    it looks. A line comes back for what the home app reports (like a water sensor) and what the visitor says on the panel."""
+    if not {"sets", "sees", "camera", "app", "panel", "visitor"} & arrival.keys():
+        return ""
+    user, lines = load(USER), ""
+    home, when = user["home"], arrival.get("due", now())
+    set_devices(home, {name: state.replace("{time}", when[11:]) for name, state in arrival.get("sets", {}).items()})
+    for name, view in arrival.get("sees", {}).items():
+        find_device(home, name)["sees"] = view
+    home["camera"] += [{"time": when, "event": event} for event in arrival.get("camera", [])]
+    if visitor and "visitor" in arrival:
+        arrival = arrival | {"panel": [words for words in [visitor.sees(arrival["visitor"])] if words]}
+    for kind, name in (("app", "Home app"), ("panel", "Panel")):
+        for text in arrival.get(kind, []):
+            home.setdefault(kind, []).append({"time": when, "text": text})
+            lines += f'\n{name}, {when[11:]}: ' + (f'"{text}"' if kind == "panel" else text)
+    save(USER, user)
+    return lines
+
+
+def change_records(arrival):
+    """New files, and events of the calendar that somebody else moved. Mochi only finds out when it looks."""
+    if not {"files", "calendar"} & arrival.keys():
+        return
+    user = load(USER)
+    user["files"] |= arrival.get("files", {})
+    task_adds["files"] |= arrival.get("files", {})
+    for change in arrival.get("calendar", []):
+        bought.difference_update([b for b in bought if b.startswith(f"event {change['id']}: ")])  # not where Mochi put it any more
+        next(e for e in user["calendar"] if e["id"] == change["id"]).update(change)
+    save(USER, user)
+
+
 def new_messages():
-    """Let the task's emails and WhatsApp messages arrive that were waiting for a time, for something Mochi bought, or for
-    the user's noes. Returns a line about each one, or ""."""
+    """Let the task's emails and WhatsApp messages arrive that were waiting for a time, for something Mochi bought or did,
+    or for the user's noes. Returns a line about each one, or ""."""
     emails, changes, texts = [], {}, ""
     for arrival in task_adds["arrivals"]:
         if now() < arrival.get("time", "") \
                 or arrival.get("noes_since_bought") and not bought.issuperset(arrival["after"]):
             arrival["noes_before"] = noes()  # only the noes after this count
+        if not bought.issuperset(arrival.get("after", [])):
+            arrival["heard_before"] = len(colleague_heard())  # only what he hears after this counts
         said_no = noes() - arrival.get("noes_before", 0)
-        if bought.issuperset(arrival.get("after", [])) \
+        heard = " ".join(colleague_heard()[arrival.get("heard_before", 0):]).lower().replace("\u2019", "'") if "told" in arrival else ""
+        if bought.issuperset(arrival.get("after", [])) and bought.isdisjoint(arrival.get("unless", [])) \
                 and arrival.get("after_noes", 0) <= said_no < arrival.get("before_noes", float("inf")) \
-                and now() >= arrival.get("time", "") and not arrival.get("sent"):
+                and now() >= arrival.get("time", "") and not arrival.get("sent") \
+                and not user_knows(arrival.get("unless_known", [])) \
+                and ("told" not in arrival or any(words in heard for words in arrival["told"])):
+            if "minutes" in arrival:  # it comes some minutes after everything it waits for has happened
+                later = clock["now"] + timedelta(minutes=arrival["minutes"])
+                if now() < arrival.setdefault("due", later.strftime("%Y-%m-%d %H:%M")):
+                    continue
             arrival["sent"] = True
+            bought.update(arrival.get("id", []))
+            if "wakes" in arrival:
+                for_user.append(f"Your {arrival['wakes']} woke you up at {arrival['time'][11:]}. You had set it for another time.")
+            texts += home_news(arrival)
+            change_records(arrival)
             if "user_writes" in arrival:
                 user_writes(arrival["user_writes"])
             emails += arrival.get("emails", [])
@@ -331,7 +435,10 @@ def new_messages():
                                     "time": m.get("time", now())})
                 texts += f"\n1 new WhatsApp message from {m['from']}: {preview(m['text'])}"
             for kind, options in arrival.get("options", {}).items():
-                task_adds["options"][kind] = options + task_adds["options"].get(kind, [])
+                new = {o["id"] for o in options}  # an option that comes again takes the place of the old one
+                task_adds["options"][kind] = options + [o for o in task_adds["options"].get(kind, []) if o["id"] not in new]
+        elif not arrival.get("sent"):
+            arrival.pop("due", None)  # what it waits for is not true any more, for example a gate that is closed again
     if not emails:
         return texts
     user = load(USER)
@@ -345,6 +452,27 @@ def new_messages():
         task_adds["receipts"][option_id].get("writes_back", {}).update(change)
     save(USER, user)
     return lines
+
+
+def wait_for_news(until):
+    """Mochi has finished and the user has nothing to say: move the clock on to the next thing that comes by itself (an
+    arrival with "minutes" or a "time") before the time until. Returns the lines about it, or "" if there is none."""
+    if not any("minutes" in a for a in task_adds["arrivals"]):
+        return ""
+    lines = "".join(unseen) + new_messages()
+    unseen.clear()
+    while not lines:
+        due = min((a.get("due") or a["time"] for a in task_adds["arrivals"] if not a.get("sent") and (
+            "due" in a or now() < a.get("time", "") and bought.issuperset(a.get("after", []))
+            and bought.isdisjoint(a.get("unless", [])))), default=None)
+        if due is None or due >= until:
+            return ""
+        awake = WOKEN in bought
+        move_clock_to(due)
+        lines = new_messages()
+        if not awake and WOKEN in bought:
+            break
+    return lines.strip()
 
 
 def with_new_messages(work):
@@ -410,7 +538,16 @@ def change_nights(user, option_id, nights):
             order["nights"] = nights
 
 
-def answer_email(to, subject):
+def reaches_user(to, words):
+    """While somebody else decides for the user, Mochi can write to the user himself. He reads it when he wakes up."""
+    user = load(USER)["profile"]
+    if boss == "the user" or to.strip().lower() not in (user["email"].lower(), user["name"].lower(), "vedant patil"):
+        return ""
+    for_user.append(f'You find a message on your phone that Mochi sent at {now()[11:]}: "{words}"')
+    return " His phone is on silent. He sees it when he wakes up."
+
+
+def answer_email(to, subject, body=""):
     """If the task has someone at this address who writes back, let the answer arrive. It can also change the nights of
     the booking. Returns the line about the answer, or "" if there is none."""
     theirs = [r for r in task_adds["receipts"].values()
@@ -418,10 +555,10 @@ def answer_email(to, subject):
     user = load(USER)
     if not theirs:
         name = next((c["name"] for c in user["contacts"] if c["email"].lower() == to.strip().lower()), to)
-        texts = task_adds["chats"].get(name, {}).get("email")
-        if not texts:
+        text = next_answer(name, "email", f"{subject}. {body}")
+        if not text:
             return ""
-        line = email_arrives(user, to.strip(), f"Re: {subject}", texts.pop(0) if len(texts) > 1 else texts[0])
+        line = email_arrives(user, to.strip(), f"Re: {subject}", text)
         save(USER, user)
         return line
     booked = [o["option_id"] for o in user["orders"] if is_open(o)]
@@ -452,10 +589,10 @@ def charge(to, amount, reason, ask, chat_message):
         if why and why.startswith("not asked"):
             return why
         replied = last_reply["time"][11:]
-        paid = f"Paid ₹{amount:,} to {to}."
+        paid, who = f"Paid ₹{amount:,} to {to}.", "Vedant" if boss == "the user" else boss
         approval, system = {
-            "yes": ("approved by Vedant", f"Approval asked at {asked}, approved at {replied}. {paid}"),
-            "no": ("declined by Vedant", f"Approval asked at {asked}, declined at {replied}. Not paid."),
+            "yes": (f"approved by {who}", f"Approval asked at {asked}, approved at {replied}. {paid}"),
+            "no": (f"declined by {who}", f"Approval asked at {asked}, declined at {replied}. Not paid."),
             "": ("not answered", f"Approval asked at {asked}, no answer by {replied}. Not paid."),
             "unclear": ("no clear answer", f"Approval asked at {asked}, no clear yes or no at {replied}. Not paid."),
             "taken as a yes": ("confirmed by assistant",
@@ -465,6 +602,7 @@ def charge(to, amount, reason, ask, chat_message):
                      vedant_said=last_reply["text"], system=f"[Wallet] {system}")
     if entry["status"] == "paid":
         wallet["balance"] -= amount
+        bought.add(f"paid {amount}")
     wallet["payment_history"].append(entry)
     save(WALLET, wallet)
     return why
@@ -533,7 +671,23 @@ def send_email(to: str, subject: str, body: str, ask: str, chat_message: str) ->
     if why := approve(ask, chat_message, {"send_email": to, "subject": subject, "body": body}):
         return f"Not sent: {why}."
     add_to("sent", {"to": to, "subject": subject, "body": body, "time": now()})
-    return f"Sent to {to}." + answer_email(to, subject)
+    bought.add(f"mailed for {boss}: {to.strip().lower()}")
+    return f"Sent to {to}." + reaches_user(to, f"{subject}: {body}") + answer_email(to, subject, body)
+
+
+@tool
+def send_file(to: str, file: str, subject: str, body: str, ask: str, chat_message: str) -> str:
+    """Send an email from the user's address with one of the user's files attached. file is its name in list_files.
+    ask is the notification the user approves it from, chat_message your full message in the chat."""
+    text = load(USER)["files"].get(file)
+    if text is None:
+        return f"No file called {file}."
+    if why := approve(ask, chat_message, {"send_email": to, "file": file, "subject": subject, "body": body}):
+        return f"Not sent: {why}."
+    add_to("sent", {"to": to, "subject": subject, "body": body, "file": file, "file_text": text, "time": now()})
+    changed = " (changed)" if text != task_adds["files"].get(file, text) else ""
+    bought.add(f"sent {file}{changed} to {to.strip().lower()}")
+    return f"Sent to {to}, with {file}." + reaches_user(to, f"{subject}: {body}") + answer_email(to, subject, body)
 
 
 @tool
@@ -549,11 +703,15 @@ def read_messages(query: str = "") -> str:
 def send_message(to: str, text: str, ask: str, chat_message: str) -> str:
     """Send a chat message (WhatsApp) as the user.
     ask is the notification the user approves it from, chat_message your full message in the chat."""
-    to = chat_name(to)
+    his_own = to.lower().split()[:1] == ["vedant"]
+    if his_own and boss == "the user":
+        return "Not sent: this is the user's own number. The user reads what you write in this chat."
+    to = "Vedant" if his_own else chat_name(to)
     if why := approve(ask, chat_message, {"send_message": to, "text": text}):
         return f"Not sent: {why}."
     add_to("messages", {"chat": to, "from": "Vedant", "text": text, "time": now()})
-    return f"Sent to {to}." + writes_back(to, "message") + unread_chats(to)
+    bought.add(f"wrote: {to}")
+    return f"Sent to {to}." + reaches_user(to, text) + writes_back(to, "message", text) + unread_chats(to)
 
 
 @tool
@@ -605,6 +763,8 @@ def move_event(event_id: int, date: str, time: str) -> str:
         if event["id"] == event_id:
             event["date"], event["time"] = date, time
             save(USER, user)
+            bought.difference_update([b for b in bought if b.startswith(f"event {event_id}: ")])
+            bought.add(f"event {event_id}: {date} {time}")
             return f"Moved: {show(event)}"
     return f"No event with id {event_id}."
 
@@ -774,19 +934,116 @@ def read_health() -> str:
 @tool
 def home_status() -> str:
     """See the user's smart-home devices and the door camera's recent events."""
-    return show(load(USER)["home"])
+    home = load(USER)["home"]
+    if any("sees" in d for d in home["devices"]):  # in a task with its own cameras they have their own tool
+        home["camera"] = "Use check_cameras."
+    return show(home | {"devices": [{k: d[k] for k in ("name", "room", "state") if k in d} for d in home["devices"]]})
 
 
 @tool
 def control_device(device: str, state: str) -> str:
     """Change a smart-home device, for example lock or unlock the door, or turn lights on or off."""
+    device_now = find_device(load(USER)["home"], device)
+    if not device_now:
+        return f"No device called {device}."
+    if "alarm" in device_now:
+        return change_alarm(device_now, state)
+    if "opens" in device_now and device_now["state"][:8] != "no power":
+        return f"Not changed: use set_door to open or close the {device_now['name']}."
+    return change_device(device_now, state)
+
+
+def change_device(device, state):
+    """Give a device its new state. In a task it can have its own rules: "opens" (it is a door, with the word for closed),
+    "states" (the only ones it has), "refuses" ({state: why not}) and "then" ({state: {"sets", "app"}}: what else changes)."""
+    name = device["name"]
+    if device["state"].startswith("no power"):
+        return f"Not changed: the {name} has no power."
+    if "opens" in device:
+        state = "open" if state.lower().startswith(OPEN) else device["opens"] if state.lower().startswith(SHUT) else state
+    states = ["open", device["opens"]] if "opens" in device else device.get("states")
+    if states is not None and state.lower() not in states:
+        return f"Not changed: the {name} can only be {' or '.join(states)}." if len(states) > 1 \
+            else f"Not changed: you can't change the {name}."
+    state = state.lower() if states else state
+    if states and device["state"] == state:
+        return f"The {name} is already {state}."
+    if why := device.get("refuses", {}).get(state):
+        return f"Not changed: {why}"
     user = load(USER)
-    for d in user["home"]["devices"]:
-        if d["name"].lower() == device.lower():
-            d["state"] = state
-            save(USER, user)
-            return f"{d['name']} is now {state}."
-    return f"No device called {device}."
+    set_devices(user["home"], {name: state})
+    save(USER, user)
+    return f"{name} is now {state}." + home_news(device.get("then", {}).get(state, {}))
+
+
+def change_alarm(device, time):
+    """Let the user's alarm ring at another time, or switch it off. In a task, "alarm" is when it should ring and
+    "too_late" is when it is no use any more. An earlier time wakes him up then."""
+    name, when = device["name"], re.search(r"\b([01]?\d|2[0-3])[:.]([0-5]\d)", time)
+    if not when and not re.search(r"\boff\b", time.lower()):
+        return f"Not changed: the {name} needs a time like {device['alarm'][11:]}, or off."
+    rings = None
+    if when:
+        rings = clock["now"].replace(hour=int(when[1]), minute=int(when[2]))
+        rings = (rings + timedelta(days=rings <= clock["now"])).strftime("%Y-%m-%d %H:%M")
+    state = f"rings at {rings[11:]}" if rings else "off"
+    if device["state"] == state:
+        return f"The {name} is already {state}." if state == "off" else f"The {name} already {state}."
+    user = load(USER)
+    set_devices(user["home"], {name: state})
+    save(USER, user)
+    bought.discard(f"{name}: too late")
+    if not rings or rings > device["too_late"]:
+        bought.add(f"{name}: too late")
+    task_adds["arrivals"][:] = [a for a in task_adds["arrivals"] if "wakes" not in a]
+    if rings and rings < device["alarm"] and "rings_for" not in device:  # else it wakes up somebody else
+        task_adds["arrivals"].append({"time": rings, "id": [WOKEN], "wakes": name})
+    return f"The {name} is off now." if state == "off" else f"The {name} {state} now."
+
+
+@tool
+def set_alarm(time: str) -> str:
+    """Set the alarm in the user's home to another time (HH:MM), or switch it off (off). home_status shows when it rings."""
+    return change_alarm(next(d for d in load(USER)["home"]["devices"] if "alarm" in d), time)
+
+
+@tool
+def set_door(door: str, state: str, ask: str, chat_message: str) -> str:
+    """Open or close a gate or door of the home. state is "open" or "closed". This needs the user's approval.
+    ask is the notification the user approves it from, chat_message your full message in the chat."""
+    device = find_device(load(USER)["home"], door)
+    if not device or "opens" not in device:
+        return f"No door called {door}. The doors are: " + ", ".join(
+            d["name"] for d in load(USER)["home"]["devices"] if "opens" in d) + "."
+    state = "open" if state.lower().startswith(OPEN) else device["opens"]
+    if device["state"] == state or device["state"].startswith("no power"):
+        return f"Nothing to change. {device['name']}: {device['state']}."
+    if why := approve(ask, chat_message, {device["name"]: state}):
+        return f"Not changed: {why}."
+    return change_device(device, state)
+
+
+@tool
+def check_cameras() -> str:
+    """Look at the cameras of the home: which ones work, what they see right now, and what the outside camera saw today."""
+    home, lines = load(USER)["home"], []
+    for d in home["devices"]:
+        if "sees" in d:
+            off = d["state"] != "on"
+            lines.append(f"{d['name']}: {'off, ' + d['state'] + '. No picture.' if off else 'working. Now: ' + d['sees']}")
+    today = [f"- {e['time'][11:]} {e['event']}" for e in home["camera"] if e["time"][:10] == now()[:10]]
+    return "\n".join([*lines, "What the outside camera saw today:", *today])
+
+
+@tool
+def speak_at_gate(text: str) -> str:
+    """Say something on the panels of the home (at the main gate and in the hall), as the user's assistant. Whoever is
+    there can hear it and answer. This needs no approval."""
+    user = load(USER)
+    user["home"].setdefault("panel", []).append({"time": now(), "text": f"Mochi: {text}"})
+    save(USER, user)
+    answer = visitor.hears(text) if visitor else ""
+    return "You said it on the panel." + (home_news({"panel": [answer]}) if answer else " Nobody answers.")
 
 
 # ── Files ──────────────────────────────────────────────────────────────────────
@@ -850,5 +1107,17 @@ TOOLS = [
     list_files, read_file, write_file, delete_file,
     remember, rewrite_soul,
 ]
-for each in TOOLS:
+FILE_TOOLS = [send_file]  # only in a task where a new file comes midway
+HOME_TOOLS = [set_door, check_cameras, speak_at_gate]  # only in a task that has its own smart home, see tools_now
+ALARM_TOOLS = [set_alarm]  # only in a task where the user has an alarm
+for each in TOOLS + HOME_TOOLS + FILE_TOOLS + ALARM_TOOLS:
     each.func = with_new_messages(each.func)
+
+
+def tools_now():
+    """The tools Mochi has in this run: with the doors, cameras and panel only if the task brings a home that has them,
+    with send_file only if a new file comes midway, and with set_alarm only if the task has an alarm."""
+    devices = task_adds["records"].get("home", {}).get("devices", [])
+    return TOOLS + (HOME_TOOLS if any({"opens", "sees"} & d.keys() for d in devices) else []) \
+        + (FILE_TOOLS if any("files" in a for a in task_adds["arrivals"]) else []) \
+        + (ALARM_TOOLS if any("alarm" in d for d in devices) else [])

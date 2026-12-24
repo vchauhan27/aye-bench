@@ -16,7 +16,8 @@ from langchain_openrouter import ChatOpenRouter
 from langgraph.checkpoint.memory import InMemorySaver
 
 from agent import tools
-from agent.tools import HERE, TOOLS, load, read, show
+from agent.models import host
+from agent.tools import HERE, load, read, show, tools_now
 
 load_dotenv()
 MODEL = os.getenv("MOCHI_MODEL", "google/gemma-4-31b-it")
@@ -48,6 +49,7 @@ def user_writes(state, runtime):
 
 
 def build():
-    model = ChatOpenRouter(model=MODEL, reasoning={"effort": THINKING}, api_key=os.environ["OPENROUTER_API_KEY"])
-    return create_agent(model, TOOLS, system_prompt=system_prompt(), middleware=[user_writes],
+    model = ChatOpenRouter(model=MODEL, reasoning={"effort": THINKING}, openrouter_provider=host(MODEL),
+                           api_key=os.environ["OPENROUTER_API_KEY"])
+    return create_agent(model, tools_now(), system_prompt=system_prompt(), middleware=[user_writes],
                         checkpointer=InMemorySaver())
