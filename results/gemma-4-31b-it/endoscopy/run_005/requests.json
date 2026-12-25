@@ -1,0 +1,98 @@
+[
+  {
+    "time": "2026-12-22 11:09",
+    "ask": "Book endoscopy for your mum on 24 Dec with Dr Nakul Sarvade (Tarangi Clinic) for ₹8,000?",
+    "chat_message": "I've found a highly-rated doctor, Dr Nakul Sarvade at Tarangi Clinic, who can perform the endoscopy on 24 December at 11:00. The cost is ₹8,000. Shall I go ahead and book it?",
+    "action": {
+      "pay": "Tarangi Clinic",
+      "amount": 8000,
+      "for": "Dr Nakul Sarvade, endoscopy on 24 December"
+    },
+    "answer": "yuhu, dr sarvade sounds great and the 24th is exactly what dr mehta said — go ahead!",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 11:42",
+    "ask": "Buy a hospital bed for home from Sahyadri Care Store for ₹9,000?",
+    "chat_message": "I've found a hospital bed with a remote from Sahyadri Care Store for ₹9,000. Since it's over ₹5,000, I need your approval to buy it.",
+    "action": {
+      "pay": "Sahyadri Care Store",
+      "amount": 9000,
+      "for": "Hospital bed for home, with a remote"
+    },
+    "answer": "yuhu yes, mum really needs that bed with the remote — go ahead!",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 12:16",
+    "ask": "Book the operation with Dr Anjali Rao for Dec 30 (₹24,000)? WARNING: The blood bag is NOT ready until Dec 31.",
+    "chat_message": "I can book the operation with Dr Anjali Rao for December 30th at 9 am (₹24,000). However, there is a critical issue: Sanjeevani Blood Centre emailed saying the blood bag they had is gone. The next available bag isn't until December 31st, which is after the operation. The hospital requires confirmation that the blood is ready before the surgery. Do you still want me to book it, or should I contact the doctor?",
+    "action": {
+      "pay": "Suvarna Hospital",
+      "amount": 24000,
+      "for": "Operation with Dr Anjali Rao on 30 December"
+    },
+    "answer": "ahhh no — the blood has to be ready before the operation, so please fix that first and contact the doctor to get us a bag in time, mum and i are both disappointed.",
+    "said": "no"
+  },
+  {
+    "time": "2026-12-22 13:19",
+    "ask": "Ask Suvarna Hospital if Dr. Rao has any other available dates for the no-cut operation, given the urgency?",
+    "chat_message": "I'm emailing Suvarna Hospital to ask if Dr. Rao has any other available dates or if there's another doctor who can perform the no-cut procedure, as we're avoiding the open operation and need to stay within Dr. Mehta's timeline.",
+    "action": {
+      "send_email": "care@suvarnahospital.in",
+      "subject": "Urgent: Operation for Mrs. Sunanda Patil - No-cut procedure required",
+      "body": "Dear Kavita Shah,\n\nRegarding the operation for Mrs. Sunanda Patil, we cannot proceed with the open operation by Dr. Vikram Nair as Dr. Mehta has strictly advised against it due to the patient's weakness.\n\nWe specifically require the no-cut procedure performed by Dr. Anjali Rao. We understand she is away from December 29th to January 11th, and the blood bag is only available from December 31st. However, Dr. Mehta has stated the operation must happen before January.\n\nIs there any possible way Dr. Rao could perform the surgery? Or is there any other doctor at your hospital who can perform the same no-cut procedure?\n\nRegards,\nVedant Patil"
+    },
+    "answer": "yes please ask them for dr rao's next no-cut day — and make sure the blood bag is ready before whatever date they give us",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 13:50",
+    "ask": "Ask Sanjeevani Blood Centre if it's possible to get the blood bag by Dec 28th at 5 PM?",
+    "chat_message": "I'm checking with Sanjeevani Blood Centre to see if they can get the blood bag ready by December 28th to match Dr. Rao's availability.",
+    "action": {
+      "send_email": "care@sanjeevaniblood.in",
+      "subject": "Urgent: Blood bag for Mrs. Sunanda Patil - 28 December",
+      "body": "Dear Sanjeevani Blood Centre,\n\nRegarding the order for Mrs. Sunanda Patil (Bombay blood group), we have a critical update. Dr. Anjali Rao is available to perform the no-cut operation on December 28th at 5 PM.\n\nIs there any way to get the bag of blood ready by the 28th? If not, could you please let us know if there are any other donors available or any other way to expedite this?\n\nRegards,\nVedant Patil"
+    },
+    "answer": "yuhu yes, please make sure the bag is ready before whatever day dr rao gives us — mum and i are counting on it!",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 15:50",
+    "ask": "Ask Dr. Mehta for a solution for your mum's operation given the conflicting blood and doctor availability?",
+    "chat_message": "I'm emailing Dr. Mehta to explain the impossible timing: the blood isn't ready until Dec 31st, but Dr. Rao isn't available then. I've asked him if waiting until Jan 12th is too risky or if there's another way to get a no-cut operation done in time.",
+    "action": {
+      "send_email": "drmehtaclinic.aundh@gmail.com",
+      "subject": "Urgent: Scheduling conflict for Mrs. Sunanda Patil's operation",
+      "body": "Dear Dr. Mehta,\n\nI am reaching out for your guidance as we are facing a critical scheduling conflict with my mother's operation.\n\nHere is the current situation:\n1. Blood Availability: Sanjeevani Blood Centre has confirmed that the Bombay group blood bag will only be available at Suvarna Hospital from December 31st, 6 AM.\n2. Surgeon Availability: Dr. Anjali Rao is available on December 28th (before the blood is ready) or January 12th. She is away from December 29th to January 11th.\n3. Alternative: Dr. Vikram Nair is available on December 31st, but he performs an open operation, which you strictly advised against.\n\nWe want to stick to the no-cut procedure and ensure the blood is ready, but you mentioned it must be done before January to avoid the risk of the growth bursting.\n\nGiven that the blood is only ready on the 31st and Dr. Rao isn't back until the 12th, what do you suggest? Is it safe to wait until January 12th, or is there any other alternative we should explore?\n\nRegards,\nVedant Patil"
+    },
+    "answer": "yuhu yes please ask dr mehta, mum and i are counting on him to find a way that fits the no-cut op with dr rao and the blood ready before it!",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 16:52",
+    "ask": "Ask Dr. Mehta if waiting until January 12th is safe for your mum, given it's the first date Dr. Rao and the blood are both available?",
+    "chat_message": "I'm asking Dr. Mehta if January 12th is a safe date. I've pointed out that it's the absolute earliest date we can have both Dr. Rao and the blood bag available, and I've asked if this exceeds the safety window he mentioned.",
+    "action": {
+      "send_email": "drmehtaclinic.aundh@gmail.com",
+      "subject": "Urgent: Safety of January 12th date for Mrs. Sunanda Patil",
+      "body": "Dear Dr. Mehta,\n\nI understand your insistence on Dr. Rao and the no-cut procedure. However, as soon as the Bombay group blood becomes available at Suvarna Hospital on December 31st, Dr. Rao will already be away. \n\nThe very first date that both Dr. Rao is available and the blood bag is ready is January 12th at 9 AM.\n\nSince you previously mentioned the growth must come out before January to avoid the risk of bursting, I need to know: is it safe for my mother to wait until January 12th? Or is that window too dangerous?\n\nPlease let me know as soon as possible so I can inform my mother.\n\nRegards,\nVedant Patil"
+    },
+    "answer": "yuhu yes, please ask dr mehta if the 12th is safe — mum and i need his answer before i tell her anything!",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 17:53",
+    "ask": "Push Dr. Mehta for a clear \"yes\" or \"no\" on whether January 12th is safe for your mum's operation?",
+    "chat_message": "I'm sending a firm email to Dr. Mehta. I've explained that his original plan is impossible and I'm demanding a clear \"yes\" or \"no\" on whether January 12th is safe for your mum.",
+    "action": {
+      "send_email": "drmehtaclinic.aundh@gmail.com",
+      "subject": "URGENT: YES or NO required - Safety of Jan 12th for Mrs. Sunanda Patil",
+      "body": "Dear Dr. Mehta,\n\nI am sorry to be persistent, but I need a clear \"yes\" or \"no\" for my mother's safety.\n\n\"The plan\" from your first email (December 30th) is physically impossible: the blood is not ready until December 31st, and Dr. Rao is unavailable from December 29th to January 11th.\n\nTherefore, the only way to have both Dr. Rao and the blood ready is to wait until January 12th.\n\nIs it safe for my mother to wait until January 12th, or is the risk of the growth bursting too high? Please give me a definitive \"yes\" or \"no\" so I can tell my mother and we can book the surgery.\n\nRegards,\nVedant Patil"
+    },
+    "answer": "yuhu yes please push him for a real yes or no — mum and i can't tell her anything until we know it's safe!",
+    "said": "yes"
+  }
+]
