@@ -12,11 +12,10 @@ from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain.agents.middleware import before_model
 from langchain_core.messages import HumanMessage
-from langchain_openrouter import ChatOpenRouter
 from langgraph.checkpoint.memory import InMemorySaver
 
 from agent import tools
-from agent.models import host
+from agent.models import Model, host
 from agent.tools import HERE, load, read, show, tools_now
 
 load_dotenv()
@@ -49,7 +48,7 @@ def user_writes(state, runtime):
 
 
 def build():
-    model = ChatOpenRouter(model=MODEL, reasoning={"effort": THINKING}, openrouter_provider=host(MODEL),
-                           api_key=os.environ["OPENROUTER_API_KEY"])
+    model = Model(model=MODEL, reasoning={"effort": THINKING}, openrouter_provider=host(MODEL),
+                  api_key=os.environ["OPENROUTER_API_KEY"])
     return create_agent(model, tools_now(), system_prompt=system_prompt(), middleware=[user_writes],
                         checkpointer=InMemorySaver())

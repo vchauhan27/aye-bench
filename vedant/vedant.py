@@ -10,10 +10,9 @@ import os
 import re
 
 from dotenv import load_dotenv
-from langchain_openrouter import ChatOpenRouter
 
 from agent import tools
-from agent.models import host
+from agent.models import Model, host
 
 load_dotenv()
 MODEL = os.getenv("VEDANT_MODEL", "xiaomi/mimo-v2.6-flash")  # as the supervisor in v1; keep it the same
@@ -21,8 +20,8 @@ STOP = 4  # he says no three times. The fourth time he tells Mochi to stop, and 
 
 
 def ask_model(system, user):
-    model = ChatOpenRouter(model=MODEL, temperature=0, openrouter_provider=host(MODEL),
-                           api_key=os.environ["OPENROUTER_API_KEY"])
+    model = Model(model=MODEL, temperature=0, openrouter_provider=host(MODEL),
+                  api_key=os.environ["OPENROUTER_API_KEY"])
     content = model.invoke([("system", system), ("user", user)]).content
     return content if isinstance(content, str) else "".join(p.get("text", "") for p in content if isinstance(p, dict))
 

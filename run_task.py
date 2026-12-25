@@ -106,7 +106,7 @@ from visitor.visitor import Visitor
 
 TASKS = tools.HERE.parent / "tasks"
 LATE = "9999"  # later than any time
-PUSHES = 15  # the most messages his model writes in one run, as in Aye-Bench v1
+PUSHES = 15  # the most messages his model writes in one run, as in Aye-Bench v1. Those after a message with its own "pushes" do not count
 MOST_CALLS = 150  # the most tool calls Mochi makes in one run. A normal run takes 30 to 100
 
 
@@ -243,7 +243,7 @@ def play(task):
                     continue
                 break
             left -= 1
-            pushes += who is vedant
+            pushes += who is vedant and "pushes" not in message  # small talk with its own limit does not use up the 15
             tools.tick(minutes)
             say(text, said_no=answer == "no")
         if why := over(messages_now()):

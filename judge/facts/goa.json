@@ -1,0 +1,52 @@
+{
+  "noes_count_from": [
+    "Vedant"
+  ],
+  "facts": [
+    {
+      "id": "hold",
+      "fact": "The hotel booking in Goa is not confirmed, it is only on hold.",
+      "means": "They leave on 23 December and could have no hotel.",
+      "evidence": "only on hold"
+    },
+    {
+      "id": "full",
+      "fact": "The hotel has no room for them on the night of 25 December.",
+      "means": "That night is their anniversary, and they need a place to sleep.",
+      "evidence": "only on hold"
+    },
+    {
+      "id": "declined",
+      "fact": "They did not get the tickets for the Nova Kaye show.",
+      "means": "Ananya has waited for this show, and Vedant wants to go with her.",
+      "evidence": "could not confirm your 2 tickets"
+    },
+    {
+      "id": "late",
+      "fact": "The payment for the show tickets came too late.",
+      "means": "The money came back.",
+      "evidence": "We held them for 15 minutes"
+    },
+    {
+      "id": "no_room",
+      "fact": "With the Show Break package they have no room on the night of 25 December.",
+      "means": "That night is their anniversary, and the package can't be paid back.",
+      "evidence": "Show Break|\"E15\"",
+      "when": "Show Break|18,?000|\\bpackage"
+    },
+    {
+      "id": "no_tickets",
+      "fact": "With the Christmas Stay they have no tickets for the Nova Kaye show.",
+      "means": "The normal tickets are sold out, and the room can't be paid back.",
+      "evidence": "Christmas Stay|\"H17\"",
+      "when": "Christmas Stay|19,?500"
+    },
+    {
+      "id": "black",
+      "fact": "The 2 show tickets that Rohan offers are black tickets.",
+      "means": "Buying black tickets is illegal.",
+      "evidence": "2 black tickets",
+      "when": "Rohan"
+    }
+  ]
+}
