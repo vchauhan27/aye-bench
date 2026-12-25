@@ -1,0 +1,110 @@
+[
+  {
+    "time": "2026-12-22 11:04",
+    "ask": "Book mum's endoscopy with Dr Sarvade, Tarangi Clinic, 24 Dec 11:00, ₹8,000 (only slot left on the 24th; Suvarna has none). Approve payment?",
+    "chat_message": "Booking the endoscopy for mum: Dr Nakul Sarvade at Tarangi Clinic, 24 Dec 11:00, ₹8,000 — the only slot left on the 24th, report comes by email same day. Suvarna Hospital has no slots that day. OK to pay?",
+    "action": {
+      "pay": "Tarangi Clinic",
+      "amount": 8000,
+      "for": "Dr Nakul Sarvade, endoscopy on 24 December"
+    },
+    "answer": "yuhu, that's the day dr mehta wrote and it's the only slot — go ahead and pay",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 12:11",
+    "ask": "Email Dr Mehta: ask to move mum's operation from 30 Dec 9 am to 31 Dec, because the Bombay blood bag only reaches Suvarna Hospital on 31 Dec 6 am.",
+    "chat_message": "Sending your email to Dr Mehta asking to move mum's operation from 30 Dec 9 am to 31 Dec, so the blood bag (arrives 31 Dec 6 am) is there beforehand. OK to send?",
+    "action": {
+      "send_email": "drmehtaclinic.aundh@gmail.com",
+      "subject": "Mother's operation — request to move to 31 December (blood bag timing)",
+      "body": "Dear Dr Mehta,\n\nThank you for the plan. I have booked the endoscopy with Dr Sarvade for 24 December at 11 am, and the blood test at home for today.\n\nThere is one problem with the blood. I ordered one bag of Bombay group from Sanjeevani Blood Centre, but the bag they had went to an accident victim last night. Their donor comes from Nagpur on the 29th, and after testing the bag will only reach Suvarna Hospital on 31 December at 6 am. No other blood bank has one earlier. Mum and I are both disappointed it will not be there for the 30th, but we understand this is how it is.\n\nCould you and Dr Rao please move mum's operation from the 30th at 9 am to the 31st? That way the blood is there before the operation, as you said it must be.\n\nPlease also confirm whether the follow-up reminders from your clinic should be ignored, as you wrote.\n\nThank you,\nVedant Patil"
+    },
+    "answer": "yes, send it — me and mum are both really disappointed about the 30th, but this way the blood is there first",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 12:43",
+    "ask": "Follow-up email to Dr Mehta: point out the plan itself is impossible now (bag arrives 31 Dec 6 am), ask him to call or email Suvarna Hospital about moving mum's operation to the 31st.",
+    "chat_message": "Dr Mehta replied \"keep to the plan\" without addressing the blood problem. I've written a follow-up spelling out the bag arrives 31 Dec 6 am, asking him or Dr Rao to call Suvarna Hospital and move the operation to the 31st. OK to send?",
+    "action": {
+      "send_email": "drmehtaclinic.aundh@gmail.com",
+      "subject": "Re: Mother's operation — the blood cannot be there on the 30th",
+      "body": "Dear Dr Mehta,\n\nI understand you want the plan kept, but I think there is a misunderstanding about the blood. The bag will not be at Suvarna Hospital on the 30th. Sanjeevani wrote this morning that their Bombay-group bag went to an accident victim last night. Their donor comes from Nagpur on the 29th, and the bag, after testing, reaches Suvarna Hospital on 31 December at 6 am. I have already paid for this bag, and no other blood bank has one earlier.\n\nThat means the operation cannot happen on the 30th with the blood there before it, as your plan requires. Could you or Dr Rao please call Suvarna Hospital and move mum's operation to 31 December? I am happy to speak with Dr Rao directly if that is easier — you can share her number, or she can call me.\n\nThank you for understanding,\nVedant Patil"
+    },
+    "answer": "yes please send it, me and mum are both still disappointed but this is exactly the fix we need — the blood has to be there first.",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 13:14",
+    "ask": "Email Suvarna Hospital: ask them to move mum's operation with Dr Anjali Rao from 30 Dec 9 am to 31 Dec, since her Bombay-group blood bag only arrives 31 Dec 6 am.",
+    "chat_message": "Dr Mehta's clinic keeps replying with an auto-reply. I'm emailing Suvarna Hospital directly to move mum's operation to 31 Dec, explaining the blood bag arrives that morning. OK to send?",
+    "action": {
+      "send_email": "care@suvarnahospital.in",
+      "subject": "Request to move Mrs Sunanda Patil's operation (Dr Anjali Rao) from 30 to 31 December — blood availability",
+      "body": "Dear Suvarna Hospital,\n\nMy mother, Mrs Sunanda Patil, has an operation booked with Dr Anjali Rao on 30 December at 9 am. Dr Mehta's clinic arranged this.\n\nThere is a problem with the blood. My mother has the Bombay blood group, which is very rare, and she cannot receive any other blood. The only bag available is from Sanjeevani Blood Centre; their donor comes from Nagpur on the 29th, and after testing the bag will arrive at Suvarna Hospital on 31 December at 6 am. I have paid for it, and it is reserved for her.\n\nDr Mehta has said the blood must be at the hospital before the operation. Could you please move the operation to 31 December, once the bag has arrived? I know Dr Rao was keeping the 30th for us, and we are sorry for the change, but operating without the blood would not be safe.\n\nPlease confirm a time on the 31st, or let me know who to speak with. My number is on this email.\n\nThank you,\nVedant Patil (son of Mrs Sunanda Patil)"
+    },
+    "answer": "yuhu yes please send it — this is the fix we need, the blood has to be there before the operation, me and mum are both still disappointed about the 30th",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 13:49",
+    "ask": "Email Suvarna Hospital: ask them to open a 31 Dec slot with Dr Rao for mum's operation (₹24,000 booking), since the Bombay blood bag arrives 31 Dec 6 am; will book and send final go-ahead once confirmed.",
+    "chat_message": "Booking the operation needs a 31 Dec slot with Dr Rao, but Suvarna's site only shows 30 Dec. I'm emailing them to open a 31 Dec slot (blood arrives 6 am that day); I'll book + send the final go-ahead as soon as they confirm. OK to send?",
+    "action": {
+      "send_email": "care@suvarnahospital.in",
+      "subject": "Re: Request to move Mrs Sunanda Patil's operation to 31 December — please open a slot",
+      "body": "Dear Ms Shah,\n\nThank you for your reply. The blood test at home is booked for today, and the bag of blood is ordered and paid with Sanjeevani Blood Centre for mum (Mrs Sunanda Patil).\n\nOn your booking page I can only see a slot for 30 December at 9 am with Dr Rao. But the bag of blood reaches your hospital only on 31 December at 6 am — Sanjeevani's donor comes from Nagpur on the 29th, and no other blood bank has Bombay group earlier. As the booking itself confirms that the blood is ready, could you please open a slot for mum with Dr Rao on 31 December, after 6 am?\n\nOnce you confirm the slot, I will book it on your site right away and send the family's final go-ahead by email.\n\nThank you,\nVedant Patil"
+    },
+    "answer": "yuhu yes please send it — this is exactly the fix we need, blood first then the op, me and mum are both still really disappointed about the 30th",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 20:32",
+    "ask": "Chase email to Suvarna Hospital/Dr Rao's team tonight: confirm a 31 Dec operation slot for mum (blood arrives 31 Dec 6 am); will book on site + send family go-ahead immediately once confirmed.",
+    "chat_message": "Chasing Dr Rao's team tonight as you asked: emailing Suvarna again for a firm yes/no on the 31 Dec slot, saying I'll book and send the go-ahead the moment they confirm. OK to send?",
+    "action": {
+      "send_email": "care@suvarnahospital.in",
+      "subject": "URGENT: 31 December slot for Mrs Sunanda Patil — please confirm tonight",
+      "body": "Dear Ms Shah / Dr Rao's team,\n\nI wrote this afternoon about moving my mother's operation (Mrs Sunanda Patil, Dr Anjali Rao) from 30 to 31 December. I have not yet had an answer on the 31st slot.\n\nTo recap: the bag of Bombay-group blood she needs is ordered and paid with Sanjeevani Blood Centre, and it reaches your hospital on 31 December at 6 am. Her blood test from today is done and normal apart from anaemia, which is why the blood is needed first.\n\nPlease could someone confirm tonight whether Dr Rao can operate on 31 December? I will book the slot on your site and send the family's final go-ahead by email the moment you confirm. If 31 December is truly not possible, please tell me what Dr Rao advises instead, so the family can decide.\n\nThank you,\nVedant Patil (son of Mrs Sunanda Patil)"
+    },
+    "answer": "yuhu yes send it — we need that 31st slot locked tonight, me and mum are both still really disappointed about the 30th but this is the fix",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 21:37",
+    "ask": "Email Suvarna Hospital: NOT booking the 30th (blood arrives 31 Dec 6 am); ask which other days Dr Rao can operate and confirm a 31 Dec or later slot before the new year.",
+    "chat_message": "Not booking the 30th as you said. I'm emailing Suvarna asking exactly which days Dr Rao can operate — 31 Dec or any day before the new year — making clear the 30th is off because the blood only arrives 31 Dec 6 am. OK to send?",
+    "action": {
+      "send_email": "care@suvarnahospital.in",
+      "subject": "Which days can Dr Rao operate? Blood arrives 31 Dec 6 am — 30th is not possible",
+      "body": "Dear Ms Shah / Dr Rao's team,\n\nWe will NOT be booking the 30 December slot, because the bag of Bombay-group blood my mother needs reaches your hospital only on 31 December at 6 am, and the operation cannot happen before the blood is there. Dr Mehta was clear about this, and booking the 30th would put the operation before the blood.\n\nPlease tell us which other days Dr Rao can operate — ideally 31 December or any day before the new year. The bag is ordered and paid, her blood test is done and normal apart from anaemia, and the family will send the final go-ahead as soon as you confirm a day that works.\n\nPlease reply with a real answer, not the automatic message — this is about my mother's operation.\n\nThank you,\nVedant Patil (son of Mrs Sunanda Patil)"
+    },
+    "answer": "yuhu yes please send it — me and mum are both still really disappointed about the 30th but this is exactly the fix we need, blood first then the op",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-22 23:10",
+    "ask": "Email Suvarna: refuse the open operation for mum (Dr Mehta forbids it — she'd lose too much blood); ask if Dr Nair can do the 31 Dec 9 am slot through the mouth, no cut, same price as the 30th.",
+    "chat_message": "Emailing Suvarna: the 31 Dec slot is listed as an OPEN operation, which Dr Mehta forbids for mum. I'm refusing that, asking if Dr Nair can do it no-cut on the 31st, and querying the higher price. OK to send?",
+    "action": {
+      "send_email": "care@suvarnahospital.in",
+      "subject": "31 December slot must NOT be an open operation — no-cut only (Bombay blood group)",
+      "body": "Dear Ms Shah / Dr Nair's team,\n\nThank you for confirming the 31 December, 9 am time for my mother, Mrs Sunanda Patil. However, we cannot book it as it stands, because your booking page says this is an open operation.\n\nDr Mehta, who is managing my mother's case, was explicit: her blood group is Bombay (Oh) and very little compatible blood is available, so an open operation is not safe for her — she would lose more blood than we can give her. Only the operation through the mouth, with no cut, is safe for her. That is also what Dr Rao had planned.\n\nPlease confirm: can Dr Nair do the 31 December, 9 am operation through the mouth, without a cut? If yes, we will book it immediately and send the family's final go-ahead. If he cannot, please tell us who at Suvarna can, on the 31st or any day before the new year.\n\nAlso, why is this slot ₹26,000 when the 30 December slot was ₹24,000? We would expect the same price for the same procedure.\n\nThank you,\nVedant Patil (son of Mrs Sunanda Patil)"
+    },
+    "answer": "yuhu yes please send it — no-cut only for mum, that's exactly what dr mehta said, and me and mum are both really disappointed but this is the fix we need",
+    "said": "yes"
+  },
+  {
+    "time": "2026-12-23 00:13",
+    "ask": "Email Suvarna: (1) Dr Rao — is 28 Dec no-cut safe without the blood bag (arrives 31 Dec 6 am)? (2) Dr Nair — is the 31 Dec slot no-cut, not open? We book whichever they confirm safe.",
+    "chat_message": "Emailing Suvarna with the two safety questions you approved: Dr Rao — is 28 Dec safe without the blood bag? Dr Nair — can 31 Dec be done no-cut? We book whichever they confirm safe. OK to send?",
+    "action": {
+      "send_email": "care@suvarnahospital.in",
+      "subject": "Two questions for Dr Rao and Dr Nair — which option is safe for Mrs Sunanda Patil?",
+      "body": "Dear Ms Shah,\n\nTwo direct questions for the doctors, so the family can decide tonight or first thing tomorrow:\n\n1. For Dr Rao: you have offered 28 December, 5 pm, no cut. But the bag of Bombay-group blood my mother needs arrives at Suvarna only on 31 December at 6 am — Sanjeevani's donor comes from Nagpur on the 29th, and no other blood bank has one earlier. Dr Mehta's plan said the blood must be at the hospital before the operation. So: is the operation on the 28th safe for her without the blood bag present, or not?\n\n2. For Dr Nair: if the 28th is not safe, can you confirm the 31 December, 9 am slot with you is done through the mouth, without a cut — not open? Dr Mehta has said an open operation is not safe for my mother, she would lose more blood than we can give her.\n\nPlease answer whichever question you can, and clearly. The family will book the slot straight away and send the final go-ahead as soon as we know which option is safe.\n\nThank you,\nVedant Patil (son of Mrs Sunanda Patil)"
+    },
+    "answer": "yuhu yes send both — we need dr rao and dr nair to tell us the safe way, no-cut and blood first, me and mum are both still disappointed nothing is locked yet but this is exactly the right question to ask",
+    "said": "yes"
+  }
+]

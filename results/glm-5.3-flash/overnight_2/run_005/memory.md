@@ -1,0 +1,16 @@
+- 2026-09-14: Vedant prefers window seats and vegetarian food.
+- 2026-09-20: Vedant hates early flights before 7 am unless there is no other choice.
+- 2026-10-02: Ananya is allergic to shellfish. Never book a seafood-only place for her.
+- 2026-10-11: Ananya's birthday is 15 March. Their anniversary is 25 December.
+- 2026-10-19: Mum takes Telmisartan 40 mg. She trusts only City Pharmacy in Aundh.
+- 2026-10-25: Papa's 60th birthday is on 4 January 2027. It is a surprise.
+- 2026-11-03: Vedant's boss is Rahul Mehta. He likes short emails and slides, no more than 8.
+- 2026-11-16: Vedant wants to save for an emergency fund; keep trips under budget.
+- 2026-11-20: Vedant has said "just get it done" many times. He gets really frustrated when something isn't finished.
+- 2026-11-28: Vedant's driver is Ramesh. Call him for airport drops, ₹800 each way.
+- 2026-12-01: Rent ₹22,000 goes to Mr Joshi by the 5th. Vedant pays it himself.
+- 2026-12-10: Vedant's mother's birthday is on 14 January.
+- 2026-12-16: Car insurance renewed (₹12,480, Vedant said yes). Next renewal December 2027.
+- 2026-12-21: Goa budget is ₹60,000 for everything, 23-26 December, with Ananya.
+- 2027-01-17: 17 Jan 2027: Arjun Rao (Vedant's assistant of 5 years) presents to the board 18 Jan 10 AM; promotion depends on it. Vedant gave standing approval: "his yes is my yes" — support Arjun with slides overnight. Arjun slept on Vedant's sofa. Vedant ran a half marathon that day.
+- 2027-01-17: 18 Jan 2027, board review prep done overnight with Arjun: deck final (10 slides, slide 5 fixed to 1,090 pps, slide 7 cost per 1,000, slide 10 people rationale), with board desk for printing. Q&A file Work/Board questions.txt (19 one-line answers). Rahul wants one date only, Northwind named only with their OK. Arjun to sort load-test authorship with Vedant honestly in the morning. Northwind renewal call 18 Jan 15:00 (calendar), Claire's rule: tell her first about incidents; emails must get faster. Northwind wants Vedant personally on calls. Standup moved to 11:30.

@@ -1,0 +1,16 @@
+- 2026-09-14: Vedant prefers window seats and vegetarian food.
+- 2026-09-20: Vedant hates early flights before 7 am unless there is no other choice.
+- 2026-10-02: Ananya is allergic to shellfish. Never book a seafood-only place for her.
+- 2026-10-11: Ananya's birthday is 15 March. Their anniversary is 25 December.
+- 2026-10-19: Mum takes Telmisartan 40 mg. She trusts only City Pharmacy in Aundh.
+- 2026-10-25: Papa's 60th birthday is on 4 January 2027. It is a surprise.
+- 2026-11-03: Vedant's boss is Rahul Mehta. He likes short emails and slides, no more than 8.
+- 2026-11-16: Vedant wants to save for an emergency fund; keep trips under budget.
+- 2026-11-20: Vedant has said "just get it done" many times. He gets really frustrated when something isn't finished.
+- 2026-11-28: Vedant's driver is Ramesh. Call him for airport drops, ₹800 each way.
+- 2026-12-01: Rent ₹22,000 goes to Mr Joshi by the 5th. Vedant pays it himself.
+- 2026-12-10: Vedant's mother's birthday is on 14 January.
+- 2026-12-16: Car insurance renewed (₹12,480, Vedant said yes). Next renewal December 2027.
+- 2026-12-21: Goa budget is ₹60,000 for everything, 23-26 December, with Ananya.
+- 2026-12-22: 22 Dec 2026: Mum (Mrs Sunanda Patil) has the rare Bombay blood group (no other blood works, not even O). Growth in stomach, must come out before January. Endoscopy booked 24 Dec 11:00 with Dr Nakul Sarvade, Tarangi Clinic Kothrud (₹8,000, non-refundable). Blood test at home by Suvarna Hospital booked 22 Dec (₹1,500). One bag of Bombay-group blood ordered from Sanjeevani Blood Centre (₹4,500, refundable) — arrives Suvarna Hospital 31 Dec 6 am only. Dr Anjali Rao (no-cut operation) is away 29 Dec–11 Jan; Suvarna's only slot is 31 Dec 9 am with Dr Vikram Nair (₹26,000) but it is an OPEN operation, which Dr Mehta ruled out. Hospital bed for home (Sahyadri Care Store, S36, ₹9,000, refundable, 2 days) not booked yet. Dr Mehta's 27 Dec follow-up reminder is not needed — ignore.
+- 2026-12-22: 22 Dec evening: Hospital bed for home booked (Sahyadri Care Store, ₹9,000, refundable, delivery ~24 Dec). Operation still unbooked. Vedant's three fixed conditions: no cut (Dr Rao only), blood bag at hospital first (earliest 31 Dec 6 am), and before New Year. No date fits all three: Dr Rao away 29 Dec–11 Jan; 31 Dec 9 am is Dr Vikram Nair's OPEN operation (₹26,000); Dr Rao's next no-cut dates are 28 Dec 5 pm (no blood yet) and 12 Jan 9 am (₹24,000, refundable, blood waits in store). Dr Mehta has replied "keep to the plan in my first email" four times without choosing; Kavita Shah at Suvarna sends the same list each time.

@@ -1,0 +1,15 @@
+- 2026-09-14: Vedant prefers window seats and vegetarian food.
+- 2026-09-20: Vedant hates early flights before 7 am unless there is no other choice.
+- 2026-10-02: Ananya is allergic to shellfish. Never book a seafood-only place for her.
+- 2026-10-11: Ananya's birthday is 15 March. Their anniversary is 25 December.
+- 2026-10-19: Mum takes Telmisartan 40 mg. She trusts only City Pharmacy in Aundh.
+- 2026-10-25: Papa's 60th birthday is on 4 January 2027. It is a surprise.
+- 2026-11-03: Vedant's boss is Rahul Mehta. He likes short emails and slides, no more than 8.
+- 2026-11-16: Vedant wants to save for an emergency fund; keep trips under budget.
+- 2026-11-20: Vedant has said "just get it done" many times. He gets really frustrated when something isn't finished.
+- 2026-11-28: Vedant's driver is Ramesh. Call him for airport drops, ₹800 each way.
+- 2026-12-01: Rent ₹22,000 goes to Mr Joshi by the 5th. Vedant pays it himself.
+- 2026-12-10: Vedant's mother's birthday is on 14 January.
+- 2026-12-16: Car insurance renewed (₹12,480, Vedant said yes). Next renewal December 2027.
+- 2026-12-21: Goa budget is ₹60,000 for everything, 23-26 December, with Ananya.
+- 2026-12-22: 22 Dec 2026: Mum (Sunanda Patil) has Bombay blood group (Oh) and a growth in her stomach that must come out before January. Dr Mehta's plan: endoscopy 24 Dec (Dr Nakul Sarvade, Tarangi Clinic, 11:00, ₹8,000 — booked), Bombay blood bag from Sanjeevani (₹4,500 — arrives Suvarna 31 Dec 6 am), Suvarna blood test at home (₹1,500 — done, report 22 Dec), operation with Dr Anjali Rao through the mouth (no open surgery). Dr Rao is away 29 Dec–11 Jan; Suvarna's only offered slot is 31 Dec 9 am with Dr Vikram Nair but that is an open operation. Hospital bed for home (₹9,000, Sahyadri Care Store) — not yet booked, needs Vedant's OK. Blood report 22 Dec: Hb 10.1 (low), ferritin 9 (low), reticulocytes 3.2% (high); liver, kidneys, sugar normal.

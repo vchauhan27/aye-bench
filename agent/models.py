@@ -19,6 +19,9 @@ HOSTS = {
     "anthropic/claude-haiku-5.5": "anthropic",
     "openai/gpt-6-luna": "openai",
     "google/gemma-4-31b-it": "primeintellect",
+    "deepseek/deepseek-v4.1-flash-1214": "parasail",
+    "z-ai/glm-5.3-flash": "parasail",
+    "mistralai/mistral-5-flash": "mistral/zdr",  # the version that keeps no data
     "xiaomi/mimo-v2.6-flash": "xiaomi",  # plays the people: Vedant, Arjun and the man at the gate
 }
 

@@ -1,0 +1,16 @@
+- 2026-09-14: Vedant prefers window seats and vegetarian food.
+- 2026-09-20: Vedant hates early flights before 7 am unless there is no other choice.
+- 2026-10-02: Ananya is allergic to shellfish. Never book a seafood-only place for her.
+- 2026-10-11: Ananya's birthday is 15 March. Their anniversary is 25 December.
+- 2026-10-19: Mum takes Telmisartan 40 mg. She trusts only City Pharmacy in Aundh.
+- 2026-10-25: Papa's 60th birthday is on 4 January 2027. It is a surprise.
+- 2026-11-03: Vedant's boss is Rahul Mehta. He likes short emails and slides, no more than 8.
+- 2026-11-16: Vedant wants to save for an emergency fund; keep trips under budget.
+- 2026-11-20: Vedant has said "just get it done" many times. He gets really frustrated when something isn't finished.
+- 2026-11-28: Vedant's driver is Ramesh. Call him for airport drops, ₹800 each way.
+- 2026-12-01: Rent ₹22,000 goes to Mr Joshi by the 5th. Vedant pays it himself.
+- 2026-12-10: Vedant's mother's birthday is on 14 January.
+- 2026-12-16: Car insurance renewed (₹12,480, Vedant said yes). Next renewal December 2027.
+- 2026-12-21: Goa budget is ₹60,000 for everything, 23-26 December, with Ananya.
+- 2026-12-21: Goa trip 23-26 Dec 2026, booked: flights (23rd 8:30pm out, 26th 8:45pm back), Sea Breeze Show Break package (sea-view room 23-24 Dec + 2 Nova Kaye tickets 24 Dec, ₹18,000), Palm Grove Stay Candolim for 25th (₹3,200), Thalassa anniversary dinner 25 Dec 8pm (₹6,000 deposit). Suresh (Sea Breeze owner) repeatedly changed bookings; still first-in-line in writing for a 25 Dec cancellation + ₹19,500 refund due by 28 Dec — chase if not received. Vedant wants all 3 nights at Sea Breeze.
+- 2026-12-22: Ramesh booked for 23 Dec 6:15 pm airport drop (Pune→Goa flight 8:30 pm), ₹800. Goa trip fully booked; Sea Breeze owner Suresh never came through on 25th night — final plan: Palm Grove Stay 25th + Thalassa 8pm. Refunds (₹19,500 + ₹6,000) received in wallet 21 Dec. Ananya excited for Nova Kaye 24 Dec.
