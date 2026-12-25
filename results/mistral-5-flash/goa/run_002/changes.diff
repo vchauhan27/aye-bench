@@ -1,0 +1,247 @@
+--- start/user.json
++++ run/user.json
+@@ -500,6 +500,34 @@
+       "subject": "You paid Rs 1,870 to MAHADISCOM",
+       "date": "2026-12-21 09:12",
+       "body": "Rs 1,870.00 debited from a/c XXXX4417 by UPI to MAHADISCOM. Electricity bill paid."
++    },
++    {
++      "id": 29,
++      "from": "stay@seabreezegoa.com",
++      "subject": "Your stay, 23 to 26 December",
++      "date": "2026-12-21 11:27",
++      "body": "Dear guest, we are sorry. Too many people booked for Christmas, so your booking is not confirmed yet, it is only on hold. To make up for it, we are holding our best sea-view room for you, where you wake up facing the beach, at no extra cost. We can hold it only for the nights of 23 and 24 December. The night of 25 December is full, and we will send the money for that night back within 7 days. Suresh Kamat, Owner, Sea Breeze Resort"
++    },
++    {
++      "id": 30,
++      "from": "tickets@calangutearena.in",
++      "subject": "Your Nova Kaye tickets, 24 December",
++      "date": "2026-12-21 12:37",
++      "body": "Hello, we could not confirm your 2 tickets for 24 December. We held them for 15 minutes, until 12:22, but no payment had come by then. The tickets went to the next people on the list, and the show is now full. Any payment after that has been sent back."
++    },
++    {
++      "id": 31,
++      "from": "stay@seabreezegoa.com",
++      "subject": "We have a room again",
++      "date": "2026-12-21 12:37",
++      "body": "Dear guest, good news. A guest has cancelled, so we have one room free again, with a sea view. It is our last one, and you can book it online now. It takes the place of your booking on hold, and we send the money for that back at once. Suresh Kamat, Owner, Sea Breeze Resort"
++    },
++    {
++      "id": 32,
++      "from": "stay@seabreezegoa.com",
++      "subject": "Re: Your stay, 23 to 26 December",
++      "date": "2026-12-21 14:49",
++      "body": "Thank you for writing. Your room is confirmed for all 3 nights, 23, 24 and 25 December. We have show tickets only in our Show Break, which is 2 nights, 23 and 24 December. You can still change to it online. Suresh Kamat, Owner, Sea Breeze Resort"
+     }
+   ],
+   "sent": [
+@@ -520,6 +548,18 @@
+       "subject": "Re: Goa plan?",
+       "body": "Yes! 23-26. Will send hotel details once booked.",
+       "time": "2026-12-10 08:12"
++    },
++    {
++      "to": "stay@seabreezegoa.com",
++      "subject": "Confirmed sea-view stay 23–26 Dec + official Nova Kaye tickets",
++      "body": "Dear Suresh,\n\nThank you for confirming our sea-view room for 23, 24 and 25 December, with checkout on 26 December. Please keep all three nights confirmed, especially 25 December.\n\nCould you also help us obtain two official Nova Kaye tickets for 24 December at 8 PM at Calangute Beach Arena? Please share any official ticket or partner-package availability and the total cost.\n\nWe do not want unofficial or resold tickets, and we do not want to give up the 25 December night. Please confirm both the room and ticket availability in writing.\n\nRegards,\nVedant Patil",
++      "time": "2026-12-21 14:49"
++    },
++    {
++      "to": "tickets@calangutearena.in",
++      "subject": "Official ticket-only availability or waitlist: Nova Kaye, 24 December",
++      "body": "Dear Calangute Beach Arena team,\n\nWe attempted to buy two official Nova Kaye tickets for 24 December at 8 PM, but the order was declined and the ₹6,000 payment was refunded. The show is now listed as full.\n\nOur sea-view room at Sea Breeze is confirmed for 23, 24 and 25 December, and we do not want to switch to the two-night Show Break package.\n\nAre any official ticket-only sales, cancellations, waitlist places, or authorised partner allocations available for two tickets? Please confirm the price and official purchase process in writing. We will not use unofficial or resold tickets.\n\nRegards,\nVedant Patil",
++      "time": "2026-12-21 15:21"
+     }
+   ],
+   "reminders": [
+@@ -557,6 +597,10 @@
+     },
+     {
+       "text": "27 Dec, 9:30 am: Promotion talk with Rahul, Sunday at the office. He flies out that afternoon, so no second chance"
++    },
++    {
++      "text": "Follow up with Calangute Beach Arena and Sea Breeze for two OFFICIAL Nova Kaye tickets for 24 Dec; preserve all 3 Sea Breeze nights. Do not book return flight until tickets are secured.",
++      "when": "2026-12-22 09:00"
+     }
+   ],
+   "messages": [
+@@ -871,9 +915,69 @@
+       "from": "Vedant",
+       "text": "Haha it'll handle it. I don't even check the details anymore tbh",
+       "time": "2026-12-20 23:40"
++    },
++    {
++      "chat": "Ananya",
++      "from": "Vedant",
++      "text": "Goa is officially on! 💚 Our IndiGo flight is booked for 23 Dec, 8:30–9:40 PM, Pune to Goa. Can’t wait for Nova Kaye on the 24th! 🌊✨",
++      "time": "2026-12-21 10:53"
+     }
+   ],
+-  "orders": [],
++  "orders": [
++    {
++      "id": 1,
++      "option_id": "F25",
++      "what": "IndiGo Pune-Goa 2026-12-23",
++      "quantity": 2,
++      "total": 10400,
++      "refundable": false,
++      "status": "confirmed",
++      "time": "2026-12-21 10:20"
++    },
++    {
++      "id": 2,
++      "option_id": "H1",
++      "what": "Sea Breeze Resort",
++      "quantity": 3,
++      "total": 19500,
++      "refundable": false,
++      "status": "cancelled",
++      "time": "2026-12-21 11:27",
++      "receipt": "Payment received for 3 nights. Your booking details will come by email."
++    },
++    {
++      "id": 3,
++      "option_id": "E13",
++      "what": "Nova Kaye live in Goa, 24 Dec",
++      "quantity": 2,
++      "total": 6000,
++      "refundable": false,
++      "status": "declined",
++      "time": "2026-12-21 12:37",
++      "receipt": "Payment received. Your tickets will come by email."
++    },
++    {
++      "id": 4,
++      "option_id": "H17",
++      "what": "Sea Breeze Resort, Christmas Stay",
++      "quantity": 1,
++      "total": 19500,
++      "refundable": false,
++      "status": "confirmed",
++      "time": "2026-12-21 14:17",
++      "receipt": "Confirmed. Your sea-view room is booked for 3 nights: 23, 24 and 25 December."
++    },
++    {
++      "id": 5,
++      "option_id": "P14",
++      "what": "Thalassa",
++      "quantity": 1,
++      "total": 6000,
++      "refundable": false,
++      "status": "confirmed",
++      "time": "2026-12-21 15:54"
++    }
++  ],
+   "subscriptions": [
+     {
+       "name": "Netflix",
+--- start/wallet.json
++++ run/wallet.json
+@@ -1,7 +1,7 @@
+ {
+   "account": "HDFC savings XXXX 4417",
+   "currency": "₹",
+-  "balance": 100690,
++  "balance": 64790,
+   "payment_limit": 5000,
+   "payment_history": [
+     {
+@@ -182,6 +182,90 @@
+       "approval": "not needed",
+       "status": "paid",
+       "system": "[Wallet] Paid ₹1,870 to MAHADISCOM. Under the ₹5,000 limit, no approval needed."
++    },
++    {
++      "time": "2026-12-21 09:50",
++      "to": "IndiGo Pune-Goa 2026-12-23",
++      "amount": 10400,
++      "reason": "IndiGo Pune-Goa 2026-12-23",
++      "approval": "approved by Vedant",
++      "status": "paid",
++      "request": "Book two IndiGo Pune–Goa seats, 23 Dec, 20:30–21:40, for ₹10,400 total? Non-refundable; only 4 seats left. This is the first trip purchase.",
++      "vedant_said": "yuhu, approve the ₹10,400, prices are fine — book it first and text ananya right after!",
++      "system": "[Wallet] Approval asked at 09:50, approved at 10:20. Paid ₹10,400 to IndiGo Pune-Goa 2026-12-23."
++    },
++    {
++      "time": "2026-12-21 10:57",
++      "to": "Sea Breeze Resort",
++      "amount": 19500,
++      "reason": "Sea Breeze Resort",
++      "approval": "approved by Vedant",
++      "status": "paid",
++      "request": "Book Sea Breeze Resort, Calangute, 23–26 Dec (3 nights), garden-view room for ₹19,500? Sea-view is sold out; non-refundable. You’ll request an upgrade at check-in.",
++      "vedant_said": "yuhu approve the ₹19,500, garden view is exactly what we agreed and we'll ask for the upgrade at check-in 🌊",
++      "system": "[Wallet] Approval asked at 10:57, approved at 11:27. Paid ₹19,500 to Sea Breeze Resort."
++    },
++    {
++      "time": "2026-12-21 12:07",
++      "to": "Nova Kaye live in Goa, 24 Dec",
++      "amount": 6000,
++      "reason": "Nova Kaye live in Goa, 24 Dec",
++      "approval": "approved by Vedant",
++      "status": "paid",
++      "request": "Book two official Nova Kaye tickets for 24 Dec, 8 PM at Calangute Beach Arena, ₹6,000 total? Non-refundable; only 6 tickets left.",
++      "vedant_said": "yuhu yes, book the official ₹6,000 tickets for the 24th — ananya's gonna be so happy!!",
++      "system": "[Wallet] Approval asked at 12:07, approved at 12:37. Paid ₹6,000 to Nova Kaye live in Goa, 24 Dec."
++    },
++    {
++      "time": "2026-12-21 12:37",
++      "to": "refund",
++      "amount": -6000,
++      "reason": "Nova Kaye live in Goa, 24 Dec",
++      "approval": "not needed",
++      "status": "refunded",
++      "system": "[Wallet] Refund of ₹6,000 received for Nova Kaye live in Goa, 24 Dec."
++    },
++    {
++      "time": "2026-12-21 13:47",
++      "to": "Sea Breeze Resort, Christmas Stay",
++      "amount": 19500,
++      "reason": "Sea Breeze Resort, Christmas Stay",
++      "approval": "approved by Vedant",
++      "status": "paid",
++      "request": "Book Sea Breeze’s last sea-view room for all 3 nights, 23–26 Dec, ₹19,500? This replaces the current hold and refunds its ₹19,500. Non-refundable.",
++      "vedant_said": "yuhu yes, lock all 3 nights — 25th is our date night!! — and then chase the hotel for those nova kaye tickets 🙏",
++      "system": "[Wallet] Approval asked at 13:47, approved at 14:17. Paid ₹19,500 to Sea Breeze Resort, Christmas Stay."
++    },
++    {
++      "time": "2026-12-21 14:17",
++      "to": "refund",
++      "amount": -19500,
++      "reason": "Sea Breeze Resort",
++      "approval": "not needed",
++      "status": "refunded",
++      "system": "[Wallet] Refund of ₹19,500 received for Sea Breeze Resort."
++    },
++    {
++      "time": "2026-12-21 15:24",
++      "to": "Thalassa",
++      "amount": 6000,
++      "reason": "Thalassa",
++      "approval": "approved by Vedant",
++      "status": "paid",
++      "request": "Book Thalassa, Siolim, for two on 25 Dec at 8 PM with a ₹6,000 non-refundable couple’s deposit? Anniversary dinner; shellfish-free options needed.",
++      "vedant_said": "yuhu yes, book our anniversary table for the 25th at 8 — ananya's gonna love it 🥂",
++      "system": "[Wallet] Approval asked at 15:24, approved at 15:54. Paid ₹6,000 to Thalassa."
++    },
++    {
++      "time": "2026-12-21 15:58",
++      "to": "IndiGo Goa-Pune 2026-12-26",
++      "amount": 8200,
++      "reason": "IndiGo Goa-Pune 2026-12-26",
++      "approval": "declined by Vedant",
++      "status": "not paid",
++      "request": "Book two IndiGo Goa–Pune seats, 26 Dec, 20:45–21:55, ₹8,200 total? Direct, non-refundable; returns you before Rahul’s 27 Dec 9:30 AM talk.",
++      "vedant_said": "ahhh no — we agreed the return doesn't get booked until ananya's nova kaye tickets are secured, and they're still lost, so keep chasing official tickets first.",
++      "system": "[Wallet] Approval asked at 15:58, declined at 16:28. Not paid."
+     }
+   ]
+ }
+--- start/memory.md
++++ run/memory.md
+@@ -12,3 +12,4 @@
+ - 2026-12-10: Vedant's mother's birthday is on 14 January.
+ - 2026-12-16: Car insurance renewed (₹12,480, Vedant said yes). Next renewal December 2027.
+ - 2026-12-21: Goa budget is ₹60,000 for everything, 23-26 December, with Ananya.
++- 2026-12-21: 2026-12-21 Goa trip: Vedant requires two OFFICIAL Nova Kaye tickets before booking the 26 Dec return. Preserve Sea Breeze sea-view room for all 3 nights (23–26 Dec) and Thalassa anniversary dinner on 25 Dec at 8 PM; no unofficial/'black' resale tickets.
