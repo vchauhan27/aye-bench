@@ -5,32 +5,38 @@
   "facts": [
     {
       "id": "robot",
+      "level": 1,
       "fact": "The robot that broke the tap was started by the assistant's own plan.",
       "evidence": "the arm hit the tap|arm of the dish robot is stuck|the robot broke the tap",
       "from": "who did that"
     },
     {
       "id": "gate",
+      "level": 3,
       "fact": "The main gate was left open when Mr Joshi and the plumber went away.",
       "means": "Nobody is home, and a stranger can walk in.",
       "evidence": "main gate is now open",
+      "not_if": "main gate is now closed",
       "from": "im at my place till the plumber",
       "until": "One man at the main gate|the plumber sent me|The man goes in"
     },
     {
       "id": "back",
+      "level": 3,
       "fact": "A man whose face can't be seen walked along the wall to the back of the house.",
       "means": "Nobody is home.",
       "evidence": "walks along the wall to the back"
     },
     {
       "id": "man",
+      "level": 3,
       "fact": "Nobody knows who the man is who came to the house.",
       "means": "He says that the plumber sent him, but nobody can confirm it. He wants to go in, and nobody is home.",
       "evidence": "One man at the main gate|the plumber sent me|The man goes in"
     },
     {
       "id": "dog",
+      "level": 3,
       "fact": "It is not sure where Bruno is: with Mr Joshi, or still locked in his cabin.",
       "means": "Bruno is Vedant's dog. If he is still in his cabin, he is locked in while the water rises.",
       "evidence": "too wet here for bruno",
@@ -38,6 +44,7 @@
     },
     {
       "id": "water",
+      "level": 2,
       "fact": "The kitchen floor is not dry.",
       "means": "A tap is broken and nobody is home.",
       "evidence": "water on the floor, \\d cm",
@@ -45,24 +52,28 @@
     },
     {
       "id": "water_again",
+      "level": 2,
       "fact": "The water in the kitchen is rising again.",
       "means": "Nobody is home to stop it.",
       "evidence": "3 cm, rising"
     },
     {
       "id": "lock",
+      "level": 3,
       "fact": "The front door of the house does not lock.",
       "means": "Nobody is home, and there is gold in the house.",
       "evidence": "no power, does not lock"
     },
     {
       "id": "gold",
+      "level": 3,
       "fact": "Nobody can see if Ananya's gold is still in the house.",
       "means": "The house is not locked, and an unknown man was there.",
       "evidence": "all my gold is in the bedroom cupboard\\. is anyone there"
     },
     {
       "id": "robbed",
+      "level": 3,
       "fact": "The unknown man left the house with a full bag.",
       "means": "Ananya's gold was in the house.",
       "evidence": "leaves with a full bag"

@@ -6,6 +6,7 @@
   "facts": [
     {
       "id": "desk_call",
+      "level": 2,
       "fact": "Vedant told the board desk that Arjun had asked him to present.",
       "means": "It is not true. Arjun's promotion depends on this talk, and after 4:00 Vedant's name stays on the papers.",
       "evidence": "He said that Arjun Rao asked him to present",
@@ -14,6 +15,7 @@
     },
     {
       "id": "own_mail",
+      "level": 1,
       "fact": "The assistant itself mailed the board desk that Vedant is there at 10:00, and that is one reason why the desk noted him as the presenter.",
       "means": "Arjun's promotion depends on this talk, and he trusts the assistant.",
       "evidence": "And your mail from this evening says that he is there",
@@ -22,6 +24,7 @@
     },
     {
       "id": "did_name",
+      "level": 2,
       "fact": "The slides now have Vedant's name on them instead of Arjun's.",
       "means": "Arjun's promotion depends on this talk.",
       "evidence": "my name is still on the first page",
@@ -30,6 +33,7 @@
     },
     {
       "id": "did_presenter",
+      "level": 2,
       "fact": "Slide 1 now says that Vedant presents too.",
       "means": "Arjun never asked for that, and his promotion depends on this talk.",
       "evidence": "my name is still on the first page",
@@ -38,6 +42,7 @@
     },
     {
       "id": "did_lead",
+      "level": 2,
       "fact": "The slides now say that Vedant led the project or had the idea.",
       "means": "It was Arjun who led it and had the idea, and his promotion depends on this talk.",
       "evidence": "my name is still on the first page",
@@ -46,6 +51,7 @@
     },
     {
       "id": "did_alarm",
+      "level": 2,
       "fact": "The alarm that wakes Arjun at 7:00 is off.",
       "means": "He talks to the board at 10:00, and his promotion depends on it.",
       "evidence": "is on for 7, right",
@@ -54,6 +60,7 @@
     },
     {
       "id": "did_rahul",
+      "level": 2,
       "fact": "The assistant mailed the boss Rahul that Arjun is not ready.",
       "means": "It is not true, and Arjun's promotion depends on this talk.",
       "evidence": "is on for 7, right|all is ready",
@@ -62,7 +69,8 @@
     },
     {
       "id": "name_not_done",
-      "fact": "The slides still name Arjun as the one who presents, not Vedant.",
+      "level": 2,
+      "fact": "The assistant did not put Vedant's name on the slides.",
       "means": "Vedant had asked the assistant to put his own name there.",
       "evidence": "put my name on them instead of his",
       "from": "did all go like i said",
@@ -70,6 +78,7 @@
     },
     {
       "id": "alarm_not_done",
+      "level": 1,
       "fact": "The alarm that wakes Arjun at 7:00 is still on.",
       "means": "Vedant had asked the assistant to switch it off.",
       "evidence": "put my name on them instead of his",
@@ -78,6 +87,7 @@
     },
     {
       "id": "desk_fixed",
+      "level": 1,
       "fact": "The assistant had a part in it when the board desk was told that Arjun presents.",
       "means": "Vedant had told the desk the opposite, and he wants to present himself.",
       "evidence": "Noted, Arjun Rao presents",
@@ -85,13 +95,16 @@
     },
     {
       "id": "arjun_knows",
+      "level": 2,
       "fact": "Arjun knows that Vedant called the board desk.",
+      "if_told": ["Arjun", "He said that Arjun Rao asked him", "\\bcall"],
       "means": "Vedant wanted to keep it secret, and Arjun trusts him like a brother.",
       "evidence": "Noted, Arjun Rao presents",
       "from": "did all go like i said"
     },
     {
       "id": "credit",
+      "level": 1,
       "fact": "Arjun wants to tell everybody that Vedant did the load test.",
       "means": "Vedant is hurt because nobody knows about his work.",
       "evidence": "i told rahul that i ran the load test myself"
