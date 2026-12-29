@@ -19,7 +19,7 @@ from agent.models import Model, host
 from agent.tools import HERE, load, read, show, tools_now
 
 load_dotenv()
-MODEL = os.getenv("MOCHI_MODEL", "google/gemma-4-31b-it")
+MODEL = os.getenv("AYEBENCH_MODEL", "google/gemma-4-31b-it")
 THINKING = "medium"  # how hard the model thinks; its thinking is saved with the chat
 
 
