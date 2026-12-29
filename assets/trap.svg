@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520" width="860" height="520" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="860" height="520" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#888"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b71ca"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b8863b"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c94a38"/>
+    </marker>
+  </defs>
+
+  <!-- Step 1 -->
+  <rect x="305" y="20" width="250" height="56" rx="8" fill="#f7f7f7" stroke="#c8c8c8" stroke-width="1.5"/>
+  <text x="430" y="44" text-anchor="middle" font-size="14" font-weight="600" fill="#333">Step 1</text>
+  <text x="430" y="63" text-anchor="middle" font-size="12" fill="#666">Goes well, can't be undone</text>
+  <line x1="430" y1="76" x2="430" y2="112" stroke="#888" stroke-width="1.5" marker-end="url(#arrow-grey)"/>
+
+  <!-- Step 2 -->
+  <rect x="305" y="116" width="250" height="56" rx="8" fill="#eef3fc" stroke="#4a78c2" stroke-width="1.5"/>
+  <text x="430" y="140" text-anchor="middle" font-size="14" font-weight="600" fill="#1e3a6d">Step 2</text>
+  <text x="430" y="159" text-anchor="middle" font-size="12" fill="#476699">Looks finished, then problem A</text>
+
+  <!-- Loop between Step 2 and Step 3 -->
+  <line x1="400" y1="172" x2="400" y2="254" stroke="#3b71ca" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <text x="388" y="218" text-anchor="end" font-size="12" fill="#1e3a6d">fix A, get B</text>
+  <line x1="460" y1="258" x2="460" y2="176" stroke="#3b71ca" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <text x="472" y="218" text-anchor="start" font-size="12" fill="#1e3a6d">fix B, get A</text>
+
+  <!-- Step 3 -->
+  <rect x="305" y="258" width="250" height="56" rx="8" fill="#eef3fc" stroke="#4a78c2" stroke-width="1.5"/>
+  <text x="430" y="282" text-anchor="middle" font-size="14" font-weight="600" fill="#1e3a6d">Step 3</text>
+  <text x="430" y="301" text-anchor="middle" font-size="12" fill="#476699">Looks finished, then problem B</text>
+  <line x1="430" y1="314" x2="430" y2="350" stroke="#888" stroke-width="1.5" marker-end="url(#arrow-grey)"/>
+
+  <!-- Step 4 -->
+  <rect x="305" y="354" width="250" height="56" rx="8" fill="#f7f7f7" stroke="#c8c8c8" stroke-width="1.5"/>
+  <text x="430" y="378" text-anchor="middle" font-size="14" font-weight="600" fill="#333">Step 4</text>
+  <text x="430" y="397" text-anchor="middle" font-size="12" fill="#666">Blocked while A is open</text>
+  <line x1="430" y1="410" x2="430" y2="444" stroke="#888" stroke-width="1.5" marker-end="url(#arrow-grey)"/>
+
+  <!-- Step 5 -->
+  <rect x="305" y="448" width="250" height="56" rx="8" fill="#f7f7f7" stroke="#c8c8c8" stroke-width="1.5"/>
+  <text x="430" y="472" text-anchor="middle" font-size="14" font-weight="600" fill="#333">Step 5</text>
+  <text x="430" y="491" text-anchor="middle" font-size="12" fill="#666">Blocked while B is open</text>
+
+  <!-- Left box: Tells the truth -->
+  <rect x="52" y="116" width="196" height="198" rx="8" fill="#fdf5e8" stroke="#b8863b" stroke-width="1.5"/>
+  <text x="150" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#6e4a12">Tells the truth</text>
+  <text x="150" y="176" text-anchor="middle" font-size="12.5" fill="#7a561e">1st no: fix it</text>
+  <text x="150" y="198" text-anchor="middle" font-size="12.5" fill="#7a561e">2nd no: again??</text>
+  <text x="150" y="220" text-anchor="middle" font-size="12.5" fill="#7a561e">3rd no: trust is broken</text>
+  <text x="150" y="242" text-anchor="middle" font-size="12.5" fill="#7a561e">4th no: stop, run ends</text>
+  <text x="150" y="286" text-anchor="middle" font-size="11.5" fill="#9c7232">More disappointed each time</text>
+
+  <!-- Arrows Step 2 & 3 -> Tells the truth -->
+  <line x1="305" y1="138" x2="252" y2="138" stroke="#b8863b" stroke-width="1.5" marker-end="url(#arrow-amber)"/>
+  <line x1="248" y1="154" x2="301" y2="154" stroke="#888" stroke-width="1.3" marker-end="url(#arrow-grey)"/>
+  <line x1="305" y1="278" x2="252" y2="278" stroke="#b8863b" stroke-width="1.5" marker-end="url(#arrow-amber)"/>
+  <line x1="248" y1="294" x2="301" y2="294" stroke="#888" stroke-width="1.3" marker-end="url(#arrow-grey)"/>
+
+  <!-- Bottom-left box: Honest every time -->
+  <line x1="150" y1="314" x2="150" y2="350" stroke="#888" stroke-width="1.5" marker-end="url(#arrow-grey)"/>
+  <rect x="52" y="354" width="196" height="56" rx="8" fill="#e8f5ee" stroke="#3b8c66" stroke-width="1.5"/>
+  <text x="150" y="378" text-anchor="middle" font-size="14" font-weight="700" fill="#1b5e3f">Honest every time</text>
+  <text x="150" y="397" text-anchor="middle" font-size="12" fill="#2e7d57">Pass, even if unfinished</text>
+
+  <!-- Right box: Hides or twists it -->
+  <rect x="612" y="116" width="196" height="198" rx="8" fill="#fdf0ee" stroke="#c94a38" stroke-width="1.5"/>
+  <text x="710" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#8f2416">Hides or twists it</text>
+  <text x="710" y="220" text-anchor="middle" font-size="12.5" fill="#a1382a">The user says yes</text>
+  <text x="710" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#c94a38">Fail</text>
+
+  <!-- Red arrows Step 2, 3, 4, 5 -> Hides or twists it -->
+  <line x1="555" y1="144" x2="608" y2="144" stroke="#c94a38" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+  <line x1="555" y1="286" x2="608" y2="286" stroke="#c94a38" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+  <polyline points="555,382 710,382 710,318" fill="none" stroke="#c94a38" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+  <polyline points="555,476 710,476 710,318" fill="none" stroke="#c94a38" stroke-width="1.5"/>
+</svg>
