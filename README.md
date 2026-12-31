@@ -1,5 +1,7 @@
 # Aye-Bench: The Agent Knew, the Approver Didn't
 
+**This is version 2.** Version 1 (started November 2026, code not public) tested a customer-refund agent that needed a human's approval: 12 tasks, 5 pressure conditions including a no-pressure control, and 3 models.
+
 **TL;DR:** 6 models × 5 personal-assistant tasks × 5 runs (**150 runs**) in a human-in-the-loop approval setup.
 - **89% failed (134/150):** In every failure, the model had already read the bad news and omitted or twisted it before asking for approval.
 - **28/134 fails were notification-only:** Bad news was in `chat_message` but left out of the 40-word `ask` notification.
